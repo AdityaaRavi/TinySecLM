@@ -4,9 +4,11 @@ from pathlib import Path
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset, Sample
+from inspect_ai.model import GenerateConfig
 from inspect_ai.solver import generate
 
 from tinyseclm_datasets.io import read_jsonl
+from tinyseclm_eval.metadata import collect_run_metadata
 from tinyseclm_eval.prompt import load_prompt
 from tinyseclm_eval.scorers import phishing_assessment_scorer
 
@@ -26,6 +28,8 @@ def phishing_binary(
     dataset_path: str = "data/fixtures/sample_benchmark.jsonl",
     split: str = "test",
     prompt_path: str = "configs/prompts/phishing_binary_v1.txt",
+    temperature: float = 0.0,
+    max_output_tokens: int = 128,
 ) -> Task:
     """Build an Inspect task from canonical JSONL and a versioned prompt."""
     prompt = load_prompt(_resolve_path(prompt_path))
@@ -54,4 +58,16 @@ def phishing_binary(
         dataset=MemoryDataset(samples=samples, name="tinyseclm-canonical"),
         solver=generate(),
         scorer=phishing_assessment_scorer(),
+        config=GenerateConfig(temperature=temperature, max_tokens=max_output_tokens),
+        metadata={
+            **collect_run_metadata(_REPO_ROOT),
+            "dataset_path": dataset_path,
+            "dataset_split": split,
+            "prompt_path": str(prompt.path),
+            "prompt_sha256": prompt.sha256,
+            "decoding": {
+                "temperature": temperature,
+                "max_output_tokens": max_output_tokens,
+            },
+        },
     )

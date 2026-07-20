@@ -16,6 +16,7 @@ node_modules/
 apps/playground/dist/
 playwright-report/
 test-results/
+*.tsbuildinfo
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
