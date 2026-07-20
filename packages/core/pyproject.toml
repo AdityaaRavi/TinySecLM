@@ -1,0 +1,11 @@
+[project]
+name = "tinyseclm-core"
+version = "0.1.0"
+description = "Canonical TinySecLM contracts"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.11,<3"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+

@@ -1,0 +1,34 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { TinySecClient } from "./client.js";
+
+describe("TinySecClient", () => {
+  it("posts the stable analysis contract", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          assessment: {
+            label: "benign",
+            risk_score: 0.1,
+            tactics: [],
+            evidence: [],
+          },
+          warnings: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const client = new TinySecClient({
+      baseUrl: "http://localhost:8000/",
+      fetch: fetchMock,
+    });
+    const result = await client.analyze({
+      messages: [{ role: "sender", text: "hello" }],
+    });
+    expect(result.assessment.label).toBe("benign");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:8000/v1/analyze",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+});

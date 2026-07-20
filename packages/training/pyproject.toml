@@ -1,0 +1,17 @@
+[project]
+name = "tinyseclm-training"
+version = "0.1.0"
+description = "Canonical-to-SFT conversion only; no training runtime"
+requires-python = ">=3.11"
+dependencies = [
+  "tinyseclm-core",
+  "tinyseclm-datasets",
+  "typer>=0.16,<1",
+]
+
+[project.scripts]
+tinysec-train = "tinyseclm_training.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

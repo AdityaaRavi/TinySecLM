@@ -1,0 +1,40 @@
+"""One-message inference CLI."""
+
+import asyncio
+import json
+import os
+from typing import Annotated
+
+import typer
+
+from tinyseclm_core.schemas import AnalysisRequest, Message
+from tinyseclm_inference.factory import BackendConfig, create_model
+
+app = typer.Typer(no_args_is_help=True, help="Analyze messages through a configured backend.")
+
+
+@app.callback()
+def main() -> None:
+    """Run a message through one explicit inference backend."""
+
+
+@app.command()
+def analyze(
+    text: Annotated[str, typer.Option(help="Untrusted message text to analyze.")],
+    backend: Annotated[str, typer.Option()] = "mock",
+    model_name: Annotated[str, typer.Option()] = "mock-security-model",
+    base_url: Annotated[str, typer.Option()] = "http://localhost:11434/v1",
+) -> None:
+    """Analyze one sender message and print the canonical response."""
+    model = create_model(
+        BackendConfig(
+            backend=backend,
+            model_name=model_name,
+            base_url=base_url,
+            api_key=os.getenv("TINYSEC_OPENAI_API_KEY") or None,
+        )
+    )
+    response = asyncio.run(
+        model.analyze(AnalysisRequest(messages=[Message(role="sender", text=text)]))
+    )
+    typer.echo(json.dumps(response.model_dump(mode="json"), indent=2, sort_keys=True))

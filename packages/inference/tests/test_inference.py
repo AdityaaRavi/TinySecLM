@@ -1,0 +1,23 @@
+import pytest
+
+from tinyseclm_core.schemas import AnalysisRequest, Message
+from tinyseclm_inference.mock import MockSecurityModel
+
+
+@pytest.mark.asyncio
+async def test_mock_backend_flags_fixture_phishing() -> None:
+    response = await MockSecurityModel().analyze(
+        AnalysisRequest(messages=[Message(role="sender", text="Urgent: verify your password")])
+    )
+    assert response.assessment.label.value == "phishing"
+    assert response.assessment.model_metadata is not None
+    assert response.assessment.model_metadata.backend == "mock"
+
+
+@pytest.mark.asyncio
+async def test_mock_backend_is_deterministic() -> None:
+    request = AnalysisRequest(messages=[Message(role="sender", text="Lunch is at noon")])
+    first = await MockSecurityModel().analyze(request)
+    second = await MockSecurityModel().analyze(request)
+    assert first.assessment.label == second.assessment.label
+    assert first.assessment.risk_score == second.assessment.risk_score

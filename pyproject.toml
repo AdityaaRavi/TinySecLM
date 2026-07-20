@@ -1,0 +1,59 @@
+[project]
+name = "tinyseclm-workspace"
+version = "0.1.0"
+description = "Research scaffolding for small phishing-detection language models"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "tinyseclm-api",
+  "tinyseclm-datasets",
+  "tinyseclm-eval",
+  "tinyseclm-inference",
+  "tinyseclm-training",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.15,<2",
+  "pre-commit>=4.2,<5",
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.26,<1",
+  "ruff>=0.11,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+tinyseclm-core = { workspace = true }
+tinyseclm-datasets = { workspace = true }
+tinyseclm-eval = { workspace = true }
+tinyseclm-training = { workspace = true }
+tinyseclm-inference = { workspace = true }
+tinyseclm-api = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/core", "packages/datasets", "packages/evaluation", "packages/training", "packages/inference", "packages/api"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["packages/*/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["tinyseclm_core", "tinyseclm_datasets", "tinyseclm_eval", "tinyseclm_training", "tinyseclm_inference", "tinyseclm_api"]
+mypy_path = ["packages/core/src", "packages/datasets/src", "packages/evaluation/src", "packages/training/src", "packages/inference/src", "packages/api/src"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["packages", "tests"]
+asyncio_mode = "auto"
+

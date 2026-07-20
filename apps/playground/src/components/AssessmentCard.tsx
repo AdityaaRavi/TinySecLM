@@ -1,0 +1,75 @@
+import type { AnalysisResponse } from "@tinyseclm/api-client";
+
+import { DeveloperDetails } from "./DeveloperDetails";
+
+interface Props {
+  response: AnalysisResponse;
+  message: string;
+}
+
+export function AssessmentCard({ response, message }: Props) {
+  const { assessment } = response;
+  const evidence = assessment.evidence.filter(
+    (span) => span.message_index === 0,
+  );
+  return (
+    <article className={`assessment ${assessment.label}`}>
+      <div className="verdict-row">
+        <div>
+          <p className="eyebrow">Assessment</p>
+          <h2>
+            {assessment.label === "phishing"
+              ? "Likely phishing"
+              : "Likely benign"}
+          </h2>
+        </div>
+        <div
+          className="score"
+          aria-label={`Risk score ${Math.round(assessment.risk_score * 100)} percent`}
+        >
+          {Math.round(assessment.risk_score * 100)}%<small>risk</small>
+        </div>
+      </div>
+      <div className="risk-track">
+        <span style={{ width: `${assessment.risk_score * 100}%` }} />
+      </div>
+      {evidence.length ? (
+        <div>
+          <h3>Evidence</h3>
+          <p className="message-preview">
+            {highlightEvidence(
+              message,
+              evidence.map((item) => item.quoted_text),
+            )}
+          </p>
+        </div>
+      ) : null}
+      {assessment.tactics.length ? (
+        <div className="tags">
+          {assessment.tactics.map((tactic) => (
+            <span key={tactic}>{tactic}</span>
+          ))}
+        </div>
+      ) : null}
+      {assessment.recommended_action ? (
+        <p>
+          <strong>Recommended action:</strong> {assessment.recommended_action}
+        </p>
+      ) : null}
+      <DeveloperDetails response={response} />
+    </article>
+  );
+}
+
+function highlightEvidence(message: string, quotes: string[]) {
+  const quote = quotes.find((candidate) => message.includes(candidate));
+  if (!quote) return message;
+  const start = message.indexOf(quote);
+  return (
+    <>
+      {message.slice(0, start)}
+      <mark>{quote}</mark>
+      {message.slice(start + quote.length)}
+    </>
+  );
+}

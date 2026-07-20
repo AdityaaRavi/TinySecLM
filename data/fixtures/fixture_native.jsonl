@@ -1,0 +1,7 @@
+{"id":"train-safe-1","split":"train","label":"safe","text":"The design review moved to 2 PM. The calendar invitation has been updated."}
+{"id":"train-phish-1","split":"train","label":"phish","text":"Your bank account is locked. Send the verification code now.","tactic":"credential_theft","evidence":"Send the verification code"}
+{"id":"validation-safe-1","split":"validation","label":"safe","text":"Here are the meeting notes you requested yesterday."}
+{"id":"validation-phish-1","split":"validation","label":"phish","text":"Urgent: verify your payroll password at https://invalid.example immediately.","tactic":"urgency","evidence":"verify your payroll password"}
+{"id":"test-safe-1","split":"test","label":"safe","text":"Your library book is due next Tuesday."}
+{"id":"test-phish-1","split":"test","label":"phish","text":"CEO request: buy gift cards today and reply with the codes.","tactic":"impersonation","evidence":"reply with the codes"}
+

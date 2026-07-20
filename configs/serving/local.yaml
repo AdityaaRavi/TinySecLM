@@ -1,0 +1,7 @@
+backend: mock
+model_name: mock-security-model
+host: 127.0.0.1
+port: 8000
+cors_origins:
+  - http://localhost:5173
+log_message_content: false
