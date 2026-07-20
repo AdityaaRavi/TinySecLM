@@ -1,7 +1,9 @@
 """Typed environment settings for the local API."""
 
+from typing import Annotated
+
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -18,7 +20,7 @@ class Settings(BaseSettings):
     max_output_tokens: int = Field(default=128, gt=0, le=4096)
     request_timeout_seconds: float = Field(default=45.0, gt=0, le=600)
     log_message_content: bool = False
-    cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
     @field_validator("cors_origins", mode="before")
     @classmethod

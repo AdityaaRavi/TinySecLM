@@ -11,6 +11,11 @@ def app():  # type: ignore[no-untyped-def]
     return create_app(Settings(), MockSecurityModel())
 
 
+def test_settings_accept_comma_separated_cors_origins(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TINYSEC_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    assert Settings().cors_origins == ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+
 @pytest.mark.asyncio
 async def test_health(app) -> None:  # type: ignore[no-untyped-def]
     async with httpx.AsyncClient(
