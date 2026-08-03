@@ -2,9 +2,9 @@
 
 TinySecLM is an open-source research monorepo for training, evaluating, serving, and interactively testing small language models specialized in phishing and social-engineering detection. The long-term target is a calibrated sub-billion to low-billion parameter model that can run privately on-device.
 
-This repository currently provides reusable scaffolding, not a trained detector: canonical data contracts, strict dataset conversion and leakage checks, SFT-format preparation, an Inspect AI task, structured-output parsing, metrics/error artifacts, swappable inference backends, a stable local API, and a deliberately modest React playground. The default backend is a deterministic mock so every required workflow runs offline without model weights.
+This repository currently **provides reusable scaffolding, not a trained detector**: canonical data contracts, strict dataset conversion and leakage checks, SFT-format preparation, an Inspect AI task, structured-output parsing, metrics/error artifacts, swappable inference backends, a stable local API, and a deliberately modest React playground. The default backend is a deterministic mock so every required workflow runs offline without model weights.
 
-> Model assessments are advisory. They do not guarantee that a message or URL is safe.
+<!-- > Model assessments are advisory. They do not guarantee that a message or URL is safe.-->
 
 ## Architecture
 
