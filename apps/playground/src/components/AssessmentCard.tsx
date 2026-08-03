@@ -6,7 +6,7 @@
  * not calculate risk or reinterpret labels in the browser.
  */
 
-import type { AnalysisResponse } from "@tinyseclm/api-client";
+import type { AnalysisResponse } from "@tinyseclm/api-wrapper";
 
 import { DeveloperDetails } from "./DeveloperDetails";
 

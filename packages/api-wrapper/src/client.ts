@@ -1,5 +1,5 @@
 /**
- * @fileoverview Stable transport wrapper for TinySecLM's local analysis API.
+ * @fileoverview Stable TypeScript wrapper for TinySecLM's local analysis API.
  *
  * TinySecClient accepts canonical typed requests, performs the versioned HTTP
  * call, validates transport success, and returns typed responses. It is the only
@@ -9,7 +9,7 @@
 import type { AnalysisRequest, AnalysisResponse } from "./types.js";
 
 /**
- * Construction options for the stable TinySecLM HTTP client.
+ * Construction options for the stable TinySecLM API wrapper.
  *
  * Applications set `baseUrl` when the API is hosted on a different origin and
  * may inject a compatible `fetch` implementation for tests or non-browser

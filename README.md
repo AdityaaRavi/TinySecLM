@@ -20,7 +20,7 @@ flowchart LR
     Request["API request\ncore schema"] --> Backend["SecurityModel backend"]
     Backend --> Assessment["Security assessment\ncore schema"]
     Assessment --> API["FastAPI /v1"]
-    API --> Client["TypeScript API client"]
+    API --> Client["TypeScript API wrapper"]
     Client --> Web["Reference playground"]
     Client -.-> Future["Extension / iOS / CLI"]
 ```
@@ -40,7 +40,7 @@ packages/training/       canonical-to-SFT conversion only
 packages/evaluation/     Inspect task/scorer and aggregate metrics CLI
 packages/inference/      async protocol, mock and OpenAI-compatible backends
 packages/api/            stable FastAPI service
-packages/api-client/     typed TypeScript client
+packages/api-wrapper/    typed TypeScript API wrapper
 apps/playground/         disposable React/Vite reference UI
 tests/                   complete offline fixture flow
 .agent/                  agent playbooks, workflows, optional review personas
@@ -369,7 +369,7 @@ Implement the async `SecurityModel` protocol in `packages/inference`, return onl
 
 ## Adding a UI
 
-Create a client under `apps/` and consume `@tinyseclm/api-client`:
+Create a client under `apps/` and consume `@tinyseclm/api-wrapper`:
 
 ```typescript
 const result = await client.analyze({

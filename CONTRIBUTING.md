@@ -9,7 +9,7 @@ make ci
 
 Use Python 3.11+, strict types, Pydantic v2, public API docstrings, small explicit functions, deterministic transformations, actionable errors, and offline tests. TypeScript uses strict mode, ESLint, Prettier, Vitest, React, and Vite. Avoid hidden mutable state, speculative frameworks, unrelated refactors, or heavyweight dependencies without a demonstrated research need.
 
-Respect package direction: `core ← datasets/inference/training/evaluation ← api ← UI`. Shared contracts belong in core. Dataset-native types stay in adapters, backend types stay in inference, route handlers contain no model logic, and UI code calls only the API client.
+Respect package direction: `core ← datasets/inference/training/evaluation ← api ← UI`. Shared contracts belong in core. Dataset-native types stay in adapters, backend types stay in inference, route handlers contain no model logic, and UI code calls only the TypeScript API wrapper.
 
 ## Tests and verification
 

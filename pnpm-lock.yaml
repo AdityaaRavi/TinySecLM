@@ -32,9 +32,9 @@ importers:
 
   apps/playground:
     dependencies:
-      '@tinyseclm/api-client':
+      '@tinyseclm/api-wrapper':
         specifier: workspace:*
-        version: link:../../packages/api-client
+        version: link:../../packages/api-wrapper
       react:
         specifier: ^19.1.0
         version: 19.2.7
@@ -70,7 +70,7 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.13.3)(jsdom@26.1.0)
 
-  packages/api-client:
+  packages/api-wrapper:
     devDependencies:
       typescript:
         specifier: ^5.8.3

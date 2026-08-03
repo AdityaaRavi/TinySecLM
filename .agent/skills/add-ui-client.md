@@ -12,4 +12,4 @@ Use for a browser extension, native app, CLI, or another reference surface. The 
 4. Add loading, error, basic accessibility, and a smoke test.
 5. Document local startup; do not add persistence, analytics, or hosted dependencies unless requested.
 
-Likely files are a new `apps/` client and perhaps `packages/api-client`. Run its type check/test/build plus `make demo`. Done means swapping the server backend requires no UI change.
+Likely files are a new `apps/` client and perhaps `packages/api-wrapper`. Run its type check/test/build plus `make demo`. Done means swapping the server backend requires no UI change.

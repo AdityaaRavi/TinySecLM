@@ -13,7 +13,7 @@ import { App } from "../App";
 afterEach(() => vi.restoreAllMocks());
 
 describe("App", () => {
-  it("analyzes through the HTTP client and shows a verdict", async () => {
+  it("analyzes through the API wrapper and shows a verdict", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({

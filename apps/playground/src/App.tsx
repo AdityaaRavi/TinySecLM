@@ -2,13 +2,13 @@
  * @fileoverview Top-level state and API orchestration for the reference playground.
  *
  * This file owns the user's draft, loading and error states, and the latest
- * canonical response. It delegates transport to the shared API client and
+ * canonical response. It delegates transport to the shared API wrapper and
  * presentation to components, keeping prompts and model logic out of the UI.
  */
 
 import { useMemo, useState } from "react";
 
-import { TinySecClient, type AnalysisResponse } from "@tinyseclm/api-client";
+import { TinySecClient, type AnalysisResponse } from "@tinyseclm/api-wrapper";
 
 import { AnalysisForm } from "./components/AnalysisForm";
 import { AssessmentCard } from "./components/AssessmentCard";
