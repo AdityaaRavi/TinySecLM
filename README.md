@@ -38,7 +38,7 @@ packages/core/           canonical Pydantic contracts, prompt and parser utiliti
 packages/datasets/       adapters, JSONL I/O, validation, CLI
 packages/training/       canonical-to-SFT conversion only
 packages/evaluation/     Inspect task/scorer and aggregate metrics CLI
-packages/inference/      async protocol, mock and OpenAI-compatible backends
+packages/inference/      protocol, factory, and inference_model implementations
 packages/api/            stable FastAPI service
 packages/api-wrapper/    typed TypeScript API wrapper
 apps/playground/         disposable React/Vite reference UI
@@ -365,7 +365,7 @@ Adapter pull-request checklist:
 
 ## Adding an inference backend
 
-Implement the async `SecurityModel` protocol in `packages/inference`, return only `AnalysisResponse`, isolate optional runtime dependencies in that package, expose explicit configuration/timeouts, preserve raw output and metadata, and add it to the small mapping in `factory.py`. Mock the runtime transport in tests and add API integration coverage. Do not import the backend into routes or the playground; clients should require no change.
+Implement the async `SecurityModel` protocol under `packages/inference/src/tinyseclm_inference/inference_model/`, return only `AnalysisResponse`, isolate optional runtime dependencies in that package, expose explicit configuration/timeouts, preserve raw output and metadata, and add it to the small mapping in `factory.py`. Mock the runtime transport in tests and add API integration coverage. Do not import the concrete model into routes or the playground; clients should require no change.
 
 ## Adding a UI
 

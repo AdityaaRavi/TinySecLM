@@ -19,7 +19,7 @@ from tinyseclm_core.schemas import AnalysisRequest
 from tinyseclm_datasets.adapters.fixture_dataset import FixtureDatasetAdapter
 from tinyseclm_datasets.io import read_jsonl, write_jsonl
 from tinyseclm_eval.aggregate import aggregate_predictions
-from tinyseclm_inference.mock import MockSecurityModel
+from tinyseclm_inference.inference_model.mock import MockSecurityModel
 
 
 @pytest.mark.asyncio

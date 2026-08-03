@@ -7,7 +7,7 @@ stable offline responses without loading weights or contacting an endpoint.
 import pytest
 
 from tinyseclm_core.schemas import AnalysisRequest, Message
-from tinyseclm_inference.mock import MockSecurityModel
+from tinyseclm_inference.inference_model.mock import MockSecurityModel
 
 
 @pytest.mark.asyncio

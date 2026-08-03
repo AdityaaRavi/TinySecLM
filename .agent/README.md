@@ -15,6 +15,7 @@ Important paths:
 - Dataset registry: `packages/datasets/src/tinyseclm_datasets/registry.py`
 - Evaluation task/scorer: `packages/evaluation/src/tinyseclm_eval/task.py`, `scorers.py`
 - Inference protocol: `packages/inference/src/tinyseclm_inference/protocol.py`
+- Concrete inference models: `packages/inference/src/tinyseclm_inference/inference_model/`
 - API routes: `packages/api/src/tinyseclm_api/routes/`
 - Root commands: `Makefile`
 - Dataset integration guide: `README.md#adding-a-new-dataset`

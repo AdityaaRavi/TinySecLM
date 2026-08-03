@@ -1,20 +1,23 @@
-"""Construct a supported inference backend from explicit typed configuration.
+"""Create the configured concrete implementation of ``SecurityModel``.
 
 ``BackendConfig`` describes runtime inputs and ``create_model`` maps a small
-reviewed set of backend names to implementations. This keeps selection simple
-and avoids dynamic registries or runtime details in API and UI code.
+reviewed set of backend names to classes in the ``inference_model`` subpackage.
+The resulting object performs inference for the API or CLI; it is not an input
+schema, output schema, model weight loader, or model-server process.
 """
 
 from dataclasses import dataclass
 
-from tinyseclm_inference.mock import MockSecurityModel
-from tinyseclm_inference.openai_compatible import OpenAICompatibleSecurityModel
+from tinyseclm_inference.inference_model import (
+    MockSecurityModel,
+    OpenAICompatibleSecurityModel,
+)
 from tinyseclm_inference.protocol import SecurityModel
 
 
 @dataclass(frozen=True)
 class BackendConfig:
-    """Validated-by-caller inputs needed to construct an inference backend.
+    """Inputs used to select and initialize a ``SecurityModel`` implementation.
 
     API settings and the inference CLI populate this immutable value before
     calling ``create_model``. It stores the selected backend and model name plus
@@ -33,7 +36,7 @@ class BackendConfig:
 
 
 def create_model(config: BackendConfig) -> SecurityModel:
-    """Create a supported backend without dynamic imports."""
+    """Return the selected concrete inference implementation."""
     if config.backend == "mock":
         return MockSecurityModel(model_name=config.model_name)
     if config.backend == "openai-compatible":

@@ -6,7 +6,7 @@ Use when integrating a runtime behind the stable API. Know its official client A
 
 ## Likely files
 
-`packages/inference/src/tinyseclm_inference/`, factory/config, inference/API tests, `.env.example`, and README.
+`packages/inference/src/tinyseclm_inference/inference_model/`, factory/config, inference/API tests, `.env.example`, and README.
 
 ## Procedure
 

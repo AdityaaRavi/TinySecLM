@@ -10,7 +10,7 @@ import pytest
 
 from tinyseclm_api.app import create_app
 from tinyseclm_api.settings import Settings
-from tinyseclm_inference.mock import MockSecurityModel
+from tinyseclm_inference.inference_model.mock import MockSecurityModel
 
 
 @pytest.fixture
