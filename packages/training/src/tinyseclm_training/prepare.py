@@ -1,4 +1,9 @@
-"""Pure preparation logic with protected-test enforcement."""
+"""Select safe dataset splits and write reproducible SFT JSONL records.
+
+Preparation rejects test examples unless the caller passes the deliberately
+named dangerous override, converts selected canonical examples through the
+requested format, and writes one serialized training record per line.
+"""
 
 import json
 from collections.abc import Sequence

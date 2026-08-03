@@ -1,4 +1,9 @@
-"""One-message inference CLI."""
+"""Analyze one message through a configured inference backend from the shell.
+
+The ``tinysec-infer analyze`` command builds a canonical request, selects a
+backend through the explicit factory, awaits analysis, and prints the canonical
+JSON response. Environment handling stays at this application boundary.
+"""
 
 import asyncio
 import json

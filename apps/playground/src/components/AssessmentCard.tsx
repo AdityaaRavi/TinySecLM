@@ -1,7 +1,23 @@
+/**
+ * @fileoverview User-facing rendering of one canonical security assessment.
+ *
+ * The component displays verdict, risk, tactics, action, and evidence returned
+ * by the API, then delegates diagnostic metadata to DeveloperDetails. It does
+ * not calculate risk or reinterpret labels in the browser.
+ */
+
 import type { AnalysisResponse } from "@tinyseclm/api-client";
 
 import { DeveloperDetails } from "./DeveloperDetails";
 
+/**
+ * Data needed to render one completed API assessment in the playground.
+ *
+ * `response` supplies the canonical verdict, evidence, tactics, action, and
+ * developer metadata. `message` is the original text shown in the form and is
+ * used only to highlight server-validated evidence; the component performs no
+ * classification or scoring of its own.
+ */
 interface Props {
   response: AnalysisResponse;
   message: string;

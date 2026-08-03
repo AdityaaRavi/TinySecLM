@@ -1,3 +1,9 @@
+"""Verify deterministic mock inference through the canonical async protocol.
+
+The tests cover phishing and benign fixture behavior, assessment metadata, and
+stable offline responses without loading weights or contacting an endpoint.
+"""
+
 import pytest
 
 from tinyseclm_core.schemas import AnalysisRequest, Message

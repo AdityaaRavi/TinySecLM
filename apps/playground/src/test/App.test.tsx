@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Smoke tests for the playground's API-driven user flow.
+ *
+ * The suite stubs browser fetch, submits a message through the rendered app,
+ * and verifies that loading completes and the canonical verdict is displayed.
+ */
+
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

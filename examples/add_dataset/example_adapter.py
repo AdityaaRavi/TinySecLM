@@ -1,4 +1,9 @@
-"""Minimal pattern for a repository-local dataset adapter."""
+"""Contributor-facing example of a complete TinySecLM dataset adapter.
+
+The intentionally unregistered ``ExampleAdapter`` demonstrates explicit label
+mapping, deterministic identifiers, provenance, and skipped-record reporting.
+Contributors can copy this pattern without making the example runtime code.
+"""
 
 import uuid
 from collections.abc import Iterable, Mapping
@@ -12,7 +17,15 @@ _NAMESPACE = uuid.UUID("f434684c-f209-4bff-b7e5-481084cbc943")
 
 
 class ExampleAdapter:
-    """Illustrative adapter; replace loading and metadata with verified source facts."""
+    """Contributor template showing the required shape of a dataset adapter.
+
+    This class is intentionally incomplete and is never registered or used by
+    TinySecLM at runtime. A contributor copies its structure, replaces the
+    placeholder metadata and loader with verified source facts, defines an
+    explicit native-label mapping, and preserves deterministic IDs, provenance,
+    and skip reasons. Its purpose is to demonstrate the adapter boundary without
+    implying that the fictitious ``example`` dataset exists.
+    """
 
     metadata = AdapterMetadata(
         name="example",

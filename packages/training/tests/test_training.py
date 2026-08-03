@@ -1,3 +1,10 @@
+"""Test SFT rendering and the protected-test split safety boundary.
+
+The suite verifies chat and prompt-completion structures, deterministic expected
+answers, normal train/validation selection, and refusal to prepare test records
+without an explicit dangerous override.
+"""
+
 from pathlib import Path
 
 import pytest

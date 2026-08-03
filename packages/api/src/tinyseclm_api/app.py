@@ -1,4 +1,9 @@
-"""FastAPI application factory and local server entry point."""
+"""Compose and launch the FastAPI service around an inference backend.
+
+This application boundary creates settings and models, installs local CORS
+policy, registers the health and analysis routes, and exposes the Uvicorn entry
+point. Request handling and model behavior remain in their dedicated modules.
+"""
 
 import logging
 

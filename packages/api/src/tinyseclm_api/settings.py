@@ -1,4 +1,10 @@
-"""Typed environment settings for the local API."""
+"""Define and validate environment-backed configuration for the local API.
+
+``Settings`` centralizes backend selection, OpenAI-compatible connection
+options, request timeouts, local CORS origins, and privacy-safe logging defaults.
+The application factory consumes this model rather than reading environment
+variables throughout the service.
+"""
 
 from typing import Annotated
 
@@ -7,7 +13,16 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """TinySecLM service configuration loaded from TINYSEC_* variables."""
+    """Typed process configuration used to assemble the local API service.
+
+    ``create_app`` instantiates this model from ``TINYSEC_*`` environment values
+    and an optional local ``.env`` file. It stores backend/model selection,
+    OpenAI-compatible connection and decoding options, outer request timeout,
+    privacy-sensitive content-logging opt-in, and allowed development CORS
+    origins. Bounds on timeouts and generation settings reject unsafe or mistaken
+    configuration before the server accepts requests; API keys are never exposed
+    through health responses or normal logs.
+    """
 
     model_config = SettingsConfigDict(env_prefix="TINYSEC_", env_file=".env", extra="ignore")
 

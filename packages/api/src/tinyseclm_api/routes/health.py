@@ -1,4 +1,9 @@
-"""Service health endpoint."""
+"""Describe service availability and the active inference configuration.
+
+This module defines the typed health response and ``GET /health`` handler. It
+reports non-sensitive backend, model, and API-version identifiers without
+performing inference or exposing provider credentials.
+"""
 
 from typing import Annotated
 
@@ -13,7 +18,14 @@ router = APIRouter()
 
 
 class HealthResponse(BaseModel):
-    """Non-sensitive service identity and readiness."""
+    """Public, non-sensitive payload returned by ``GET /health``.
+
+    Monitoring scripts and local clients use this response to confirm that the
+    API process is ready and to identify the active backend, configured model,
+    and API contract version without invoking inference. It deliberately stores
+    no credentials, prompts, user messages, detailed runtime configuration, or
+    model output.
+    """
 
     status: str
     backend: str

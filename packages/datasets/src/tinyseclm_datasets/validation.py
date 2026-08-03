@@ -1,4 +1,10 @@
-"""Cross-record validation and leakage detection."""
+"""Validate dataset-wide invariants that one Pydantic row cannot enforce.
+
+The module normalizes message content for hashing, detects duplicate IDs and
+likely content reuse across protected splits, and computes canonical statistics.
+Conversion and validation commands use the returned structured issues to fail
+clearly instead of silently discarding unsafe data.
+"""
 
 import hashlib
 import re
@@ -11,7 +17,14 @@ from tinyseclm_core.schemas import CanonicalSecurityExample
 
 @dataclass(frozen=True)
 class ValidationIssue:
-    """One actionable dataset invariant violation."""
+    """One cross-record problem found in an otherwise parseable dataset.
+
+    ``validate_records`` creates these immutable values for duplicate IDs and
+    likely split leakage. ``code`` is a stable machine-readable category,
+    ``message`` explains the violation to a CLI user, and ``example_ids`` names
+    every canonical record involved. The object deliberately reports problems
+    rather than mutating or discarding the affected examples.
+    """
 
     code: str
     message: str

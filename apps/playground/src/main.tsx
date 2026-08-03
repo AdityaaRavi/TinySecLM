@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Browser entry point for the TinySecLM reference playground.
+ *
+ * It locates the Vite host element, loads global styles, and mounts the React
+ * application in strict mode. All application behavior begins in App.
+ */
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

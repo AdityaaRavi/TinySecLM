@@ -1,4 +1,9 @@
-"""Lightweight reproducibility metadata collection."""
+"""Collect lightweight environment metadata for reproducible evaluation runs.
+
+Helpers capture timestamps, Git revision, platform details, and relevant package
+versions when available. Missing optional metadata is represented explicitly so
+local evaluation does not require a bespoke experiment-tracking service.
+"""
 
 import importlib.metadata
 import platform

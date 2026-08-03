@@ -1,3 +1,10 @@
+"""Specify accepted, recoverable, and rejected model-output shapes.
+
+The tests protect the shared parsing behavior used by both inference and
+evaluation, including raw-output preservation and explicit malformed-JSON
+failures.
+"""
+
 import pytest
 
 from tinyseclm_core.errors import ModelOutputError

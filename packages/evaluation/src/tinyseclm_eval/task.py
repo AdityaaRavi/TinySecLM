@@ -1,4 +1,10 @@
-"""Inspect AI task for canonical binary phishing detection."""
+"""Build the Inspect AI task for canonical binary phishing detection.
+
+The task loads canonical JSONL, selects a requested split, renders the versioned
+prompt into Inspect samples, configures generation, attaches reproducibility
+metadata, and applies the canonical assessment scorer. It contains no
+source-dataset or model-runtime-specific transformations.
+"""
 
 from pathlib import Path
 

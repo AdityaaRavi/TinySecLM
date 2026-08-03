@@ -1,4 +1,9 @@
-"""Small FastAPI dependency accessors."""
+"""Expose application-scoped settings and models to FastAPI route handlers.
+
+These small dependency functions read objects installed on ``app.state`` by
+the application factory. They keep routes free of mutable module globals and
+make API tests able to inject a deterministic model and explicit settings.
+"""
 
 from fastapi import Request
 

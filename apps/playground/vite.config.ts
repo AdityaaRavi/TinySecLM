@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Development, build, and component-test configuration for Vite.
+ *
+ * The configuration enables React, proxies local API routes during development,
+ * and runs Vitest in jsdom with the shared test setup file.
+ */
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 

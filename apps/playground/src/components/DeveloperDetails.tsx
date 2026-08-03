@@ -1,3 +1,11 @@
+/**
+ * @fileoverview Collapsible diagnostic view for backend response metadata.
+ *
+ * This presentational component exposes model identity, latency, and parsing
+ * warnings to developers without mixing those details into the primary verdict
+ * or making any inference decisions itself.
+ */
+
 import type { AnalysisResponse } from "@tinyseclm/api-client";
 
 export function DeveloperDetails({ response }: { response: AnalysisResponse }) {

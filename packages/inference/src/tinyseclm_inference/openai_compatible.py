@@ -1,4 +1,10 @@
-"""Backend for configurable OpenAI-compatible chat-completions servers."""
+"""Adapt a configurable chat-completions endpoint to ``SecurityModel``.
+
+The backend renders the versioned prompt, performs an async HTTP request with an
+explicit timeout, parses the returned text through the canonical parser, and
+records raw output and transport metadata. It assumes no particular commercial
+provider and keeps endpoint details out of callers.
+"""
 
 import time
 from pathlib import Path
@@ -12,7 +18,16 @@ from tinyseclm_core.schemas import AnalysisRequest, AnalysisResponse, ModelMetad
 
 
 class OpenAICompatibleSecurityModel:
-    """Call any explicitly configured OpenAI-compatible endpoint."""
+    """Inference adapter for a configured chat-completions-compatible server.
+
+    Use this backend when a local or hosted runtime exposes the commonly used
+    ``/chat/completions`` HTTP contract. An instance stores the server URL, model
+    name, optional API key, request timeout, decoding settings, and an explicitly
+    loaded prompt template. ``analyze`` renders canonical messages, performs the
+    async HTTP request, validates the returned assessment, and records raw output,
+    latency, model identity, token counts, and parse warnings. No provider is
+    hardcoded, and provider-specific response data does not escape this class.
+    """
 
     backend_name = "openai-compatible"
 

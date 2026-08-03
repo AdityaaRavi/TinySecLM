@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Contract tests for the shared TypeScript HTTP client.
+ *
+ * These tests mock fetch and verify the exact versioned endpoint, request body,
+ * response decoding, and useful failure behavior without starting the API.
+ */
+
 import { describe, expect, it, vi } from "vitest";
 
 import { TinySecClient } from "./client.js";

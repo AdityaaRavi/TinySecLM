@@ -1,4 +1,9 @@
-"""Aggregate exported per-example prediction records."""
+"""Compute reproducible classification summaries from prediction artifacts.
+
+This module reads normalized per-example JSONL, calculates binary metrics with
+scikit-learn, preserves run metadata, and emits focused false-positive,
+false-negative, and malformed-output files for manual error analysis.
+"""
 
 import csv
 import importlib.metadata

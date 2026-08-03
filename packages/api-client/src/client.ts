@@ -1,10 +1,35 @@
+/**
+ * @fileoverview Stable transport wrapper for TinySecLM's local analysis API.
+ *
+ * TinySecClient accepts canonical typed requests, performs the versioned HTTP
+ * call, validates transport success, and returns typed responses. It is the only
+ * API access layer needed by the playground and future UI clients.
+ */
+
 import type { AnalysisRequest, AnalysisResponse } from "./types.js";
 
+/**
+ * Construction options for the stable TinySecLM HTTP client.
+ *
+ * Applications set `baseUrl` when the API is hosted on a different origin and
+ * may inject a compatible `fetch` implementation for tests or non-browser
+ * runtimes. The options intentionally contain no model, prompt, or label logic;
+ * those concerns remain behind the HTTP API.
+ */
 export interface TinySecClientOptions {
   baseUrl?: string;
   fetch?: typeof globalThis.fetch;
 }
 
+/**
+ * Thin client for TinySecLM's versioned local analysis API.
+ *
+ * Web, extension, native-wrapper, and command-line frontends can use this class
+ * without knowing which inference backend is active. An instance stores only a
+ * normalized API base URL and the fetch function used for transport. `analyze`
+ * posts the shared request contract, returns the shared response contract, and
+ * converts non-success HTTP responses into actionable JavaScript errors.
+ */
 export class TinySecClient {
   readonly #baseUrl: string;
   readonly #fetch: typeof globalThis.fetch;

@@ -1,3 +1,10 @@
+"""Exercise the FastAPI service through its public HTTP contract.
+
+These tests mount the application in memory with the deterministic mock backend
+and verify health, analysis, validation, and configurable local CORS behavior
+without opening a network port or contacting an external model.
+"""
+
 import httpx
 import pytest
 

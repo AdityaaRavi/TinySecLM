@@ -1,4 +1,9 @@
-"""Evaluation artifact aggregation CLI."""
+"""Expose offline aggregation and error-analysis artifact generation by CLI.
+
+``tinysec-eval aggregate`` reads per-example predictions produced by an
+evaluation run, writes a structured summary, and emits inspectable error cases.
+Model execution itself remains the responsibility of Inspect AI.
+"""
 
 import json
 from pathlib import Path

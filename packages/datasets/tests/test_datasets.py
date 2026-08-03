@@ -1,3 +1,10 @@
+"""Test deterministic fixture conversion and cross-record data safety checks.
+
+The suite verifies canonical provenance, invalid source-record reporting,
+duplicate identifiers, and normalized-content leakage across train, validation,
+and test splits using only small repository-owned fixtures.
+"""
+
 from pathlib import Path
 
 from tinyseclm_core.schemas import CanonicalSecurityExample

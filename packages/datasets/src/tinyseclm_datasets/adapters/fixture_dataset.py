@@ -1,4 +1,10 @@
-"""Offline, license-safe fixture adapter used by tests and demos."""
+"""Convert repository-owned fixture records into canonical security examples.
+
+The adapter supplies a deterministic, offline implementation of the complete
+dataset contract for tests, demos, and contributor onboarding. It performs
+explicit label mapping, provenance capture, evidence conversion, deterministic
+ID generation, and transparent skipped-record reporting.
+"""
 
 import json
 import uuid
@@ -19,7 +25,15 @@ _NAMESPACE = uuid.UUID("d331d345-1128-49d1-86e8-e249e9d92a2f")
 
 
 class FixtureDatasetAdapter:
-    """Convert repository-authored native fixtures to canonical records."""
+    """Offline adapter for TinySecLM's repository-authored synthetic records.
+
+    Tests, examples, and ``make demo`` use this adapter to exercise the complete
+    dataset pipeline without downloading a public corpus. It reads the small
+    native JSONL fixture, explicitly maps ``safe`` and ``phish`` labels, creates
+    deterministic UUIDv5 example IDs, and attaches synthetic CC0 provenance and
+    optional evidence spans. It is plumbing validation, not a real benchmark or
+    a source of useful model-training data.
+    """
 
     metadata = AdapterMetadata(
         name="fixture",

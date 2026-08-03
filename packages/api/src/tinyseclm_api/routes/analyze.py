@@ -1,4 +1,10 @@
-"""Versioned security-analysis endpoint."""
+"""Implement the versioned endpoint that analyzes untrusted message content.
+
+The route validates the canonical request, delegates to ``SecurityModel`` with
+an explicit timeout, returns the canonical response, and translates expected
+backend failures into sanitized HTTP errors. Logging is metadata-only unless
+the developer has deliberately enabled content logging.
+"""
 
 import asyncio
 import json

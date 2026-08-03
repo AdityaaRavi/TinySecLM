@@ -1,3 +1,9 @@
+"""Guard the OpenAPI names used by hand-maintained TypeScript client types.
+
+The contract test catches accidental renaming of the canonical request and
+response schemas before a backend change can silently break UI clients.
+"""
+
 from tinyseclm_api.app import create_app
 
 

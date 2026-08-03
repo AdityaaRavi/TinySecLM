@@ -1,4 +1,10 @@
-"""Runtime-neutral structured model-output parsing."""
+"""Turn untrusted model text into a canonical security assessment.
+
+The parser accepts exact JSON and a deliberately narrow fenced-JSON recovery
+case, validates the result with Pydantic, retains the raw output, and surfaces
+warnings or typed errors. Inference and evaluation share this implementation so
+structured-output validity has one meaning throughout the repository.
+"""
 
 import json
 from dataclasses import dataclass
@@ -11,7 +17,14 @@ from tinyseclm_core.schemas import SecurityAssessment
 
 @dataclass(frozen=True)
 class ParsedAssessment:
-    """A parsed assessment and any non-fatal recovery warnings."""
+    """Result of converting raw model text into the canonical assessment.
+
+    Inference backends and Inspect scorers receive this immutable value from
+    ``parse_assessment``. ``assessment`` stores the validated domain object that
+    downstream code may trust. ``warnings`` records non-fatal recovery steps,
+    such as removing a Markdown fence, so an otherwise valid prediction remains
+    usable without concealing that the model violated the requested format.
+    """
 
     assessment: SecurityAssessment
     warnings: tuple[str, ...] = ()

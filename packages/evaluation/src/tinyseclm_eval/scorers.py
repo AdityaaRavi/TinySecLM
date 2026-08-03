@@ -1,4 +1,10 @@
-"""Inspect scorer for canonical binary predictions."""
+"""Score canonical binary assessments within Inspect AI sample execution.
+
+The scorer parses generated JSON with the shared core parser, records validity,
+risk score, raw output, and warnings on each sample, and reports label
+correctness. Dataset-level classification metrics are computed later from the
+exported per-sample records.
+"""
 
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, Target, accuracy, scorer
 from inspect_ai.solver import TaskState

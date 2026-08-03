@@ -1,3 +1,11 @@
+"""Exercise the complete TinySecLM fixture workflow without external services.
+
+This integration test converts native fixtures to canonical JSONL, renders the
+prompt, obtains and parses mock predictions, aggregates metrics, and verifies the
+same backend through the FastAPI endpoint. It is the repository's no-network
+pipeline confidence check.
+"""
+
 from pathlib import Path
 
 import httpx

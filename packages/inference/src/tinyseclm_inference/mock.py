@@ -1,4 +1,10 @@
-"""Deterministic, clearly labeled mock backend for offline use."""
+"""Provide a deterministic fake security model for tests and local demos.
+
+The backend applies transparent fixture-oriented keyword behavior and returns
+fully canonical responses with mock metadata. It exercises inference consumers
+offline and is deliberately labeled so its heuristics cannot be mistaken for a
+trained phishing detector.
+"""
 
 import json
 import time
@@ -14,7 +20,15 @@ from tinyseclm_core.taxonomy import SecurityLabel
 
 
 class MockSecurityModel:
-    """Keyword fixture behavior; this is not a trained or production model."""
+    """Deterministic ``SecurityModel`` implementation for offline development.
+
+    Unit tests, the demo API, and the playground use this backend when no real
+    model server is available. It stores only a display model name and applies a
+    fixed keyword heuristic to produce plausible labels, evidence, latency, and
+    metadata through the same canonical response contract as a real backend.
+    Its fixed scores and tactics are test fixtures, not learned behavior or
+    evidence of phishing-detection quality.
+    """
 
     backend_name = "mock"
 

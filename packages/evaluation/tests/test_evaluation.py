@@ -1,3 +1,10 @@
+"""Test prompt reproducibility and known aggregate classification outcomes.
+
+Small deterministic records verify safe prompt rendering, hashes, confusion
+counts, structured-output validity, and the contents of manual error-analysis
+artifacts without invoking a network model.
+"""
+
 from pathlib import Path
 
 from tinyseclm_core.schemas import Message

@@ -1,4 +1,9 @@
-"""Canonical JSONL input and output."""
+"""Read and write canonical security examples as line-oriented JSON.
+
+I/O functions validate each input row with the core Pydantic schema and attach
+line numbers to actionable failures. Streaming writes keep serialization
+deterministic while avoiding dataset-specific knowledge.
+"""
 
 import json
 from collections.abc import Iterable

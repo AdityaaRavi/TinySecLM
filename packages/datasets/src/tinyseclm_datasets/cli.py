@@ -1,4 +1,9 @@
-"""Dataset conversion, validation, and statistics CLI."""
+"""Provide command-line entry points for the canonical dataset lifecycle.
+
+The ``tinysec-data`` commands list explicit adapters, convert native records to
+JSONL, validate cross-record invariants, and summarize labels and splits. This
+module handles user-facing output while conversion and validation stay reusable.
+"""
 
 import json
 from pathlib import Path

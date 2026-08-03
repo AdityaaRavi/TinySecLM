@@ -1,3 +1,10 @@
+"""Verify invariants enforced by TinySecLM's canonical Pydantic contracts.
+
+These tests cover invalid labels, empty message content, and evidence offsets so
+bad external records fail at the shared schema boundary rather than later in a
+training, evaluation, or serving workflow.
+"""
+
 import pytest
 from pydantic import ValidationError
 

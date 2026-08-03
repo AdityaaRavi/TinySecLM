@@ -1,4 +1,9 @@
-"""Training-data preparation CLI."""
+"""Expose safe canonical-to-SFT conversion as ``tinysec-train prepare``.
+
+The command loads canonical JSONL and a versioned prompt, parses requested
+splits, enforces the explicit dangerous override for test data, and writes chat
+or prompt-completion records. It never starts a training job.
+"""
 
 from pathlib import Path
 from typing import Annotated, Literal

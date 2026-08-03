@@ -1,3 +1,19 @@
+/**
+ * @fileoverview Controlled message-entry form for the local playground.
+ *
+ * The component renders the multiline input, fixture example buttons, and
+ * submit state supplied by its parent. It contains no HTTP, prompt, label, or
+ * inference behavior.
+ */
+
+/**
+ * State and callbacks supplied by the playground container to the input form.
+ *
+ * The form is deliberately controlled: `text`, examples, and loading state come
+ * from `App`, while callbacks report edits and analysis requests. Keeping the
+ * interface free of API or model types prevents this presentational component
+ * from acquiring inference logic.
+ */
 interface Props {
   text: string;
   examples: string[];

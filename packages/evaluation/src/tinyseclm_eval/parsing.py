@@ -1,4 +1,9 @@
-"""Evaluation-facing aliases for canonical output parsing."""
+"""Provide evaluation-facing imports for the canonical assessment parser.
+
+This compatibility boundary keeps evaluation call sites readable while ensuring
+Inspect scorers and inference backends use exactly the same parsing rules. No
+evaluation-specific recovery or label mapping belongs in this module.
+"""
 
 from tinyseclm_core.parsing import ParsedAssessment, parse_assessment
 

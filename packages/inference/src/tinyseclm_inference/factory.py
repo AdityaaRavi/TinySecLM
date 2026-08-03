@@ -1,4 +1,9 @@
-"""Explicit backend configuration and selection."""
+"""Construct a supported inference backend from explicit typed configuration.
+
+``BackendConfig`` describes runtime inputs and ``create_model`` maps a small
+reviewed set of backend names to implementations. This keeps selection simple
+and avoids dynamic registries or runtime details in API and UI code.
+"""
 
 from dataclasses import dataclass
 
@@ -9,7 +14,14 @@ from tinyseclm_inference.protocol import SecurityModel
 
 @dataclass(frozen=True)
 class BackendConfig:
-    """Configuration shared by the small explicit backend factory."""
+    """Validated-by-caller inputs needed to construct an inference backend.
+
+    API settings and the inference CLI populate this immutable value before
+    calling ``create_model``. It stores the selected backend and model name plus
+    OpenAI-compatible connection, authentication, timeout, and decoding options.
+    The factory ignores fields that are irrelevant to the mock backend, keeping
+    backend selection explicit without introducing a plugin framework.
+    """
 
     backend: str = "mock"
     model_name: str = "mock-security-model"
