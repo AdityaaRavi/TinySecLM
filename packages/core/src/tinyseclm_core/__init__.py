@@ -5,27 +5,27 @@ parsing helpers. Downstream packages import these contracts instead of defining
 dataset-, runtime-, or UI-specific copies.
 """
 
-from tinyseclm_core.parsing import ParsedAssessment, parse_assessment
+from tinyseclm_core.parsing import ParsedSecurityAssessment, parse_assessment
 from tinyseclm_core.schemas import (
-    AnalysisRequest,
-    AnalysisResponse,
     CanonicalSecurityExample,
     DatasetProvenance,
     EvidenceSpan,
+    InferenceModelMetadata,
     Message,
-    ModelMetadata,
+    SecurityAnalysisRequest,
+    SecurityAnalysisResponse,
     SecurityAssessment,
 )
 
 __all__ = [
-    "AnalysisRequest",
-    "AnalysisResponse",
     "CanonicalSecurityExample",
     "DatasetProvenance",
     "EvidenceSpan",
+    "InferenceModelMetadata",
     "Message",
-    "ModelMetadata",
-    "ParsedAssessment",
+    "ParsedSecurityAssessment",
+    "SecurityAnalysisRequest",
+    "SecurityAnalysisResponse",
     "SecurityAssessment",
     "parse_assessment",
 ]

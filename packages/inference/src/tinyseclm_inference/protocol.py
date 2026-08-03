@@ -7,7 +7,7 @@ explicit metadata let local and remote runtimes remain interchangeable.
 
 from typing import Protocol
 
-from tinyseclm_core.schemas import AnalysisRequest, AnalysisResponse
+from tinyseclm_core.schemas import SecurityAnalysisRequest, SecurityAnalysisResponse
 
 
 class SecurityModelInferenceInterface(Protocol):
@@ -15,14 +15,14 @@ class SecurityModelInferenceInterface(Protocol):
 
     The API and command-line client depend on this protocol rather than a model
     provider or local runtime. Implementations expose non-sensitive backend and
-    model identifiers and translate a canonical ``AnalysisRequest`` into a
-    canonical ``AnalysisResponse``. Provider request shapes, credentials, prompt
+    model identifiers and translate a canonical ``SecurityAnalysisRequest`` into a
+    canonical ``SecurityAnalysisResponse``. Provider request shapes, credentials, prompt
     serialization, and raw response parsing stay inside the implementation.
     """
 
     backend_name: str
     model_name: str
 
-    async def analyze(self, request: AnalysisRequest) -> AnalysisResponse:
+    async def analyze(self, request: SecurityAnalysisRequest) -> SecurityAnalysisResponse:
         """Analyze untrusted message content and return a canonical response."""
         ...

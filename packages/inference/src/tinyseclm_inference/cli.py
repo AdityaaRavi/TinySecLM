@@ -12,8 +12,8 @@ from typing import Annotated
 
 import typer
 
-from tinyseclm_core.schemas import AnalysisRequest, Message
-from tinyseclm_inference.factory import BackendConfig, create_model
+from tinyseclm_core.schemas import Message, SecurityAnalysisRequest
+from tinyseclm_inference.factory import SecurityModelInferenceConfig, create_model
 
 app = typer.Typer(no_args_is_help=True, help="Analyze messages through a configured backend.")
 
@@ -32,7 +32,7 @@ def analyze(
 ) -> None:
     """Analyze one sender message and print the canonical response."""
     model = create_model(
-        BackendConfig(
+        SecurityModelInferenceConfig(
             backend=backend,
             model_name=model_name,
             base_url=base_url,
@@ -40,6 +40,6 @@ def analyze(
         )
     )
     response = asyncio.run(
-        model.analyze(AnalysisRequest(messages=[Message(role="sender", text=text)]))
+        model.analyze(SecurityAnalysisRequest(messages=[Message(role="sender", text=text)]))
     )
     typer.echo(json.dumps(response.model_dump(mode="json"), indent=2, sort_keys=True))

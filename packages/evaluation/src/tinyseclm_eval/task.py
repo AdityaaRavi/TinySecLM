@@ -31,7 +31,7 @@ def _resolve_path(value: str) -> Path:
 
 @task
 def phishing_binary(
-    dataset_path: str = "data/fixtures/sample_benchmark.jsonl",
+    dataset_path: str = "data/examples/sample_benchmark.jsonl",
     split: str = "test",
     prompt_path: str = "configs/prompts/phishing_binary_v1.txt",
     temperature: float = 0.0,

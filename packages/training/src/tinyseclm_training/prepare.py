@@ -9,7 +9,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from tinyseclm_core.prompts import PromptTemplate
+from tinyseclm_core.prompts import VersionedSecurityPromptTemplate
 from tinyseclm_core.schemas import CanonicalSecurityExample
 from tinyseclm_core.taxonomy import DatasetSplit
 from tinyseclm_training.formats import TrainingFormat, to_training_record
@@ -17,7 +17,7 @@ from tinyseclm_training.formats import TrainingFormat, to_training_record
 
 def prepare_records(
     examples: Sequence[CanonicalSecurityExample],
-    prompt: PromptTemplate,
+    prompt: VersionedSecurityPromptTemplate,
     output_format: TrainingFormat,
     splits: set[DatasetSplit],
     *,

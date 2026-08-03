@@ -45,7 +45,7 @@ export interface EvidenceSpan {
  * surface format-recovery warnings. Application code should not interpret these
  * fields as part of the phishing verdict itself.
  */
-export interface ModelMetadata {
+export interface InferenceModelMetadata {
   backend: string;
   model_name: string;
   model_revision?: string | null;
@@ -70,7 +70,7 @@ export interface SecurityAssessment {
   tactics: string[];
   evidence: EvidenceSpan[];
   recommended_action?: string | null;
-  model_metadata?: ModelMetadata | null;
+  model_metadata?: InferenceModelMetadata | null;
 }
 
 /**
@@ -80,7 +80,7 @@ export interface SecurityAssessment {
  * selection and prompt construction are intentionally absent because the API,
  * not the UI, owns those concerns.
  */
-export interface AnalysisRequest {
+export interface SecurityAnalysisRequest {
   messages: Message[];
   request_id?: string;
 }
@@ -92,7 +92,7 @@ export interface AnalysisRequest {
  * and non-sensitive response-level warnings. Backend details live within the
  * nested assessment metadata rather than changing the client API.
  */
-export interface AnalysisResponse {
+export interface SecurityAnalysisResponse {
   assessment: SecurityAssessment;
   request_id?: string | null;
   warnings: string[];

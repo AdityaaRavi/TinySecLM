@@ -17,9 +17,9 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 
 from tinyseclm_api.dependencies import get_model, get_settings
-from tinyseclm_api.settings import Settings
+from tinyseclm_api.settings import TinySecApiSettings
 from tinyseclm_core.errors import ModelOutputError
-from tinyseclm_core.schemas import AnalysisRequest, AnalysisResponse
+from tinyseclm_core.schemas import SecurityAnalysisRequest, SecurityAnalysisResponse
 from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 router = APIRouter(prefix="/v1")
@@ -30,12 +30,12 @@ def _log_event(event: str, **fields: object) -> None:
     logger.info(json.dumps({"event": event, **fields}, sort_keys=True))
 
 
-@router.post("/analyze", response_model=AnalysisResponse)
+@router.post("/analyze", response_model=SecurityAnalysisResponse)
 async def analyze(
-    request: AnalysisRequest,
+    request: SecurityAnalysisRequest,
     model: Annotated[SecurityModelInferenceInterface, Depends(get_model)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> AnalysisResponse:
+    settings: Annotated[TinySecApiSettings, Depends(get_settings)],
+) -> SecurityAnalysisResponse:
     """Analyze messages without logging their contents by default."""
     request_id = request.request_id or str(uuid.uuid4())
     total_characters = sum(len(message.text) for message in request.messages)

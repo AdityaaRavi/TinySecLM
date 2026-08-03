@@ -12,5 +12,5 @@ def test_openapi_exposes_stable_analysis_contract() -> None:
     operation = schema["paths"]["/v1/analyze"]["post"]
     request_ref = operation["requestBody"]["content"]["application/json"]["schema"]["$ref"]
     response_ref = operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
-    assert request_ref.endswith("/AnalysisRequest")
-    assert response_ref.endswith("/AnalysisResponse")
+    assert request_ref.endswith("/SecurityAnalysisRequest")
+    assert response_ref.endswith("/SecurityAnalysisResponse")

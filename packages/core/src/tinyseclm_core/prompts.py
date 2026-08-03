@@ -13,7 +13,7 @@ from tinyseclm_core.schemas import Message
 
 
 @dataclass(frozen=True)
-class PromptTemplate:
+class VersionedSecurityPromptTemplate:
     """An explicitly loaded prompt and the metadata needed to reproduce it.
 
     Training preparation, evaluation, and compatible inference backends use the
@@ -39,10 +39,10 @@ class PromptTemplate:
         return self.content.replace("{conversation}", conversation)
 
 
-def load_prompt(path: Path) -> PromptTemplate:
+def load_prompt(path: Path) -> VersionedSecurityPromptTemplate:
     """Load a prompt by path and compute its stable content hash."""
     content = path.read_text(encoding="utf-8")
-    return PromptTemplate(
+    return VersionedSecurityPromptTemplate(
         path=path,
         content=content,
         sha256=hashlib.sha256(content.encode()).hexdigest(),

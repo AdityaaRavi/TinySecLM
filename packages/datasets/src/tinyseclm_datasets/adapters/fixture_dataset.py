@@ -18,8 +18,8 @@ from tinyseclm_core.schemas import (
     EvidenceSpan,
     Message,
 )
-from tinyseclm_core.taxonomy import DatasetSplit, SecurityLabel, TaskType
-from tinyseclm_datasets.base import AdapterMetadata, ConversionReport
+from tinyseclm_core.taxonomy import DatasetSplit, SecurityLabel, SecurityTaskType
+from tinyseclm_datasets.base import DatasetAdapterMetadata, DatasetConversionReport
 
 _NAMESPACE = uuid.UUID("d331d345-1128-49d1-86e8-e249e9d92a2f")
 
@@ -35,12 +35,12 @@ class FixtureDatasetAdapter:
     a source of useful model-training data.
     """
 
-    metadata = AdapterMetadata(
+    metadata = DatasetAdapterMetadata(
         name="fixture",
         version="1.0",
         license_id="CC0-1.0",
         source_url=None,
-        supported_tasks=(TaskType.BINARY_PHISHING_DETECTION,),
+        supported_tasks=(SecurityTaskType.BINARY_PHISHING_DETECTION,),
         redistribution_permitted=True,
     )
     label_map: ClassVar[dict[str, SecurityLabel]] = {
@@ -49,7 +49,7 @@ class FixtureDatasetAdapter:
     }
 
     def __init__(self, source: Path | None = None) -> None:
-        self.source = source or Path("data/fixtures/fixture_native.jsonl")
+        self.source = source or Path("data/examples/fixture_native.jsonl")
 
     def load_native(self) -> Iterable[Mapping[str, Any]]:
         """Load the small repository fixture."""
@@ -88,7 +88,7 @@ class FixtureDatasetAdapter:
         return CanonicalSecurityExample(
             example_id=f"fixture-{uuid.uuid5(_NAMESPACE, native_id)}",
             messages=[Message(role="sender", text=text)],
-            task=TaskType.BINARY_PHISHING_DETECTION,
+            task=SecurityTaskType.BINARY_PHISHING_DETECTION,
             label=label,
             native_label=native_label,
             split=split,
@@ -106,9 +106,9 @@ class FixtureDatasetAdapter:
             evidence=evidence,
         )
 
-    def convert(self) -> ConversionReport:
+    def convert(self) -> DatasetConversionReport:
         """Convert all records and preserve explicit skip reasons."""
-        report = ConversionReport()
+        report = DatasetConversionReport()
         for index, record in enumerate(self.load_native(), start=1):
             try:
                 report.records.append(self.convert_record(record))

@@ -8,7 +8,7 @@ answer from a versioned prompt. No framework-specific trainer logic lives here.
 import json
 from typing import Literal, TypedDict
 
-from tinyseclm_core.prompts import PromptTemplate
+from tinyseclm_core.prompts import VersionedSecurityPromptTemplate
 from tinyseclm_core.schemas import CanonicalSecurityExample
 
 TrainingFormat = Literal["chat", "prompt-completion"]
@@ -28,7 +28,7 @@ class ChatMessage(TypedDict):
     content: str
 
 
-class ChatRecord(TypedDict):
+class SftChatTrainingRecord(TypedDict):
     """One complete conversational supervised fine-tuning example.
 
     ``tinysec-train prepare --format chat`` emits one of these mappings for each
@@ -41,7 +41,7 @@ class ChatRecord(TypedDict):
     messages: list[ChatMessage]
 
 
-class PromptCompletionRecord(TypedDict):
+class SftPromptCompletionTrainingRecord(TypedDict):
     """One flat prompt/target pair for supervised fine-tuning.
 
     ``tinysec-train prepare --format prompt-completion`` emits this alternative
@@ -70,9 +70,9 @@ def target_json(example: CanonicalSecurityExample) -> str:
 
 def to_training_record(
     example: CanonicalSecurityExample,
-    prompt: PromptTemplate,
+    prompt: VersionedSecurityPromptTemplate,
     output_format: TrainingFormat,
-) -> ChatRecord | PromptCompletionRecord:
+) -> SftChatTrainingRecord | SftPromptCompletionTrainingRecord:
     """Convert one canonical example into a supported SFT record."""
     rendered = prompt.render(example.messages)
     completion = target_json(example)

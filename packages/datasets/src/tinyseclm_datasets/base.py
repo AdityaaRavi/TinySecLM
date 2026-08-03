@@ -10,11 +10,11 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from tinyseclm_core.schemas import CanonicalSecurityExample
-from tinyseclm_core.taxonomy import TaskType
+from tinyseclm_core.taxonomy import SecurityTaskType
 
 
 @dataclass(frozen=True)
-class AdapterMetadata:
+class DatasetAdapterMetadata:
     """Static identity, licensing, and capability information for an adapter.
 
     The dataset registry and ``tinysec-data list`` use this immutable value to
@@ -29,12 +29,12 @@ class AdapterMetadata:
     version: str
     license_id: str | None
     source_url: str | None
-    supported_tasks: tuple[TaskType, ...]
+    supported_tasks: tuple[SecurityTaskType, ...]
     redistribution_permitted: bool | None
 
 
 @dataclass
-class ConversionReport:
+class DatasetConversionReport:
     """Complete outcome of converting one native dataset invocation.
 
     Dataset adapters return this mutable collection to the conversion CLI.
@@ -48,7 +48,7 @@ class ConversionReport:
     skipped: list[dict[str, str]] = field(default_factory=list)
 
 
-class DatasetAdapter(Protocol):
+class DatasetAdapterInterface(Protocol):
     """Structural contract implemented at every native dataset boundary.
 
     A concrete adapter owns all knowledge of its source schema and label names.
@@ -58,7 +58,7 @@ class DatasetAdapter(Protocol):
     models and therefore never need to import or understand an adapter class.
     """
 
-    metadata: AdapterMetadata
+    metadata: DatasetAdapterMetadata
 
     def load_native(self) -> Iterable[Mapping[str, Any]]:
         """Load native records without exposing them downstream."""
@@ -68,6 +68,6 @@ class DatasetAdapter(Protocol):
         """Convert exactly one native record or raise an actionable error."""
         ...
 
-    def convert(self) -> ConversionReport:
+    def convert(self) -> DatasetConversionReport:
         """Convert all records while reporting every skipped record."""
         ...

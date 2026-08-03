@@ -1,12 +1,15 @@
 /**
  * @fileoverview Stable TypeScript wrapper for TinySecLM's local analysis API.
  *
- * TinySecClient accepts canonical typed requests, performs the versioned HTTP
+ * TinySecApiWrapper accepts canonical typed requests, performs the versioned HTTP
  * call, validates transport success, and returns typed responses. It is the only
  * API access layer needed by the playground and future UI clients.
  */
 
-import type { AnalysisRequest, AnalysisResponse } from "./types.js";
+import type {
+  SecurityAnalysisRequest,
+  SecurityAnalysisResponse,
+} from "./types.js";
 
 /**
  * Construction options for the stable TinySecLM API wrapper.
@@ -16,7 +19,7 @@ import type { AnalysisRequest, AnalysisResponse } from "./types.js";
  * runtimes. The options intentionally contain no model, prompt, or label logic;
  * those concerns remain behind the HTTP API.
  */
-export interface TinySecClientOptions {
+export interface TinySecApiWrapperOptions {
   baseUrl?: string;
   fetch?: typeof globalThis.fetch;
 }
@@ -30,16 +33,18 @@ export interface TinySecClientOptions {
  * posts the shared request contract, returns the shared response contract, and
  * converts non-success HTTP responses into actionable JavaScript errors.
  */
-export class TinySecClient {
+export class TinySecApiWrapper {
   readonly #baseUrl: string;
   readonly #fetch: typeof globalThis.fetch;
 
-  public constructor(options: TinySecClientOptions = {}) {
+  public constructor(options: TinySecApiWrapperOptions = {}) {
     this.#baseUrl = (options.baseUrl ?? "").replace(/\/$/, "");
     this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   }
 
-  public async analyze(request: AnalysisRequest): Promise<AnalysisResponse> {
+  public async analyze(
+    request: SecurityAnalysisRequest,
+  ): Promise<SecurityAnalysisResponse> {
     const response = await this.#fetch(`${this.#baseUrl}/v1/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -49,6 +54,6 @@ export class TinySecClient {
       const detail = await response.text();
       throw new Error(`TinySecLM API returned ${response.status}: ${detail}`);
     }
-    return (await response.json()) as AnalysisResponse;
+    return (await response.json()) as SecurityAnalysisResponse;
   }
 }

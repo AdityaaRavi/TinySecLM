@@ -7,9 +7,9 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { TinySecClient } from "./client.js";
+import { TinySecApiWrapper } from "./client.js";
 
-describe("TinySecClient", () => {
+describe("TinySecApiWrapper", () => {
   it("posts the stable analysis contract", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(
@@ -25,7 +25,7 @@ describe("TinySecClient", () => {
         { status: 200, headers: { "Content-Type": "application/json" } },
       ),
     );
-    const client = new TinySecClient({
+    const client = new TinySecApiWrapper({
       baseUrl: "http://localhost:8000/",
       fetch: fetchMock,
     });

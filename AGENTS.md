@@ -16,7 +16,7 @@ Allowed dependency direction is `core ← datasets/inference/training/evaluation
 - Native dataset shapes stop at adapters; runtime details stop at inference backends.
 - UIs use the versioned HTTP API through `@tinyseclm/api-wrapper`.
 - Evaluation consumes canonical examples/predictions. Training never consumes the protected test split.
-- Extend `Message`, `DatasetProvenance`, `CanonicalSecurityExample`, `SecurityAssessment`, `AnalysisRequest`, `AnalysisResponse`, `EvidenceSpan`, and `ModelMetadata` in `packages/core/src/tinyseclm_core/schemas.py`; do not duplicate them elsewhere.
+- Extend `Message`, `DatasetProvenance`, `CanonicalSecurityExample`, `SecurityAssessment`, `SecurityAnalysisRequest`, `SecurityAnalysisResponse`, `EvidenceSpan`, and `InferenceModelMetadata` in `packages/core/src/tinyseclm_core/schemas.py`; do not duplicate them elsewhere.
 
 ## Security and privacy
 

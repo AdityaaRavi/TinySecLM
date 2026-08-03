@@ -6,9 +6,13 @@
  * or making any inference decisions itself.
  */
 
-import type { AnalysisResponse } from "@tinyseclm/api-wrapper";
+import type { SecurityAnalysisResponse } from "@tinyseclm/api-wrapper";
 
-export function DeveloperDetails({ response }: { response: AnalysisResponse }) {
+export function DeveloperDetails({
+  response,
+}: {
+  response: SecurityAnalysisResponse;
+}) {
   const metadata = response.assessment.model_metadata;
   return (
     <details>

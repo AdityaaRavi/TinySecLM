@@ -10,16 +10,16 @@ import json
 import time
 
 from tinyseclm_core.schemas import (
-    AnalysisRequest,
-    AnalysisResponse,
     EvidenceSpan,
-    ModelMetadata,
+    InferenceModelMetadata,
+    SecurityAnalysisRequest,
+    SecurityAnalysisResponse,
     SecurityAssessment,
 )
 from tinyseclm_core.taxonomy import SecurityLabel
 
 
-class MockSecurityModel:
+class DeterministicMockSecurityModelInference:
     """Deterministic ``SecurityModelInferenceInterface`` for offline development.
 
     Unit tests, the demo API, and the playground use this backend when no real
@@ -35,7 +35,7 @@ class MockSecurityModel:
     def __init__(self, model_name: str = "mock-security-model") -> None:
         self.model_name = model_name
 
-    async def analyze(self, request: AnalysisRequest) -> AnalysisResponse:
+    async def analyze(self, request: SecurityAnalysisRequest) -> SecurityAnalysisResponse:
         """Return deterministic fixture-oriented predictions."""
         started = time.perf_counter()
         suspicious = (
@@ -82,7 +82,7 @@ class MockSecurityModel:
                 if phishing
                 else "No specific phishing indicators detected; remain cautious."
             ),
-            model_metadata=ModelMetadata(
+            model_metadata=InferenceModelMetadata(
                 backend=self.backend_name,
                 model_name=self.model_name,
                 model_revision="fixture-v1",
@@ -91,7 +91,7 @@ class MockSecurityModel:
                 parsing_warnings=["mock backend: deterministic heuristics, not a trained model"],
             ),
         )
-        return AnalysisResponse(
+        return SecurityAnalysisResponse(
             assessment=assessment,
             request_id=request.request_id,
             warnings=["This response was produced by the mock backend."],

@@ -14,7 +14,7 @@
  * interface free of API or model types prevents this presentational component
  * from acquiring inference logic.
  */
-interface Props {
+interface AnalysisFormProps {
   text: string;
   examples: string[];
   loading: boolean;
@@ -28,7 +28,7 @@ export function AnalysisForm({
   loading,
   onTextChange,
   onAnalyze,
-}: Props) {
+}: AnalysisFormProps) {
   return (
     <div className="form-card">
       <label htmlFor="message">Message or conversation</label>

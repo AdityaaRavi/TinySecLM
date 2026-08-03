@@ -17,7 +17,7 @@ from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 router = APIRouter()
 
 
-class HealthResponse(BaseModel):
+class ApiHealthResponse(BaseModel):
     """Public, non-sensitive payload returned by ``GET /health``.
 
     Monitoring scripts and local clients use this response to confirm that the
@@ -33,12 +33,12 @@ class HealthResponse(BaseModel):
     api_schema_version: str
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("/health", response_model=ApiHealthResponse)
 async def health(
     model: Annotated[SecurityModelInferenceInterface, Depends(get_model)],
-) -> HealthResponse:
+) -> ApiHealthResponse:
     """Report service readiness without invoking the model."""
-    return HealthResponse(
+    return ApiHealthResponse(
         status="ok",
         backend=model.backend_name,
         model=model.model_name,

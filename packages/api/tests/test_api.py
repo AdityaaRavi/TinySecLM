@@ -9,18 +9,23 @@ import httpx
 import pytest
 
 from tinyseclm_api.app import create_app
-from tinyseclm_api.settings import Settings
-from tinyseclm_inference.inference_model.mock import MockSecurityModel
+from tinyseclm_api.settings import TinySecApiSettings
+from tinyseclm_inference.inference_model.mock import (
+    DeterministicMockSecurityModelInference,
+)
 
 
 @pytest.fixture
 def app():  # type: ignore[no-untyped-def]
-    return create_app(Settings(), MockSecurityModel())
+    return create_app(TinySecApiSettings(), DeterministicMockSecurityModelInference())
 
 
 def test_settings_accept_comma_separated_cors_origins(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TINYSEC_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
-    assert Settings().cors_origins == ["http://localhost:5173", "http://127.0.0.1:5173"]
+    assert TinySecApiSettings().cors_origins == [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
 
 
 @pytest.mark.asyncio

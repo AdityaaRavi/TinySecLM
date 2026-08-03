@@ -5,7 +5,7 @@ a particular runtime. Provider-specific configuration and transport remain
 isolated inside backend modules.
 """
 
-from tinyseclm_inference.factory import BackendConfig, create_model
+from tinyseclm_inference.factory import SecurityModelInferenceConfig, create_model
 from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
-__all__ = ["BackendConfig", "SecurityModelInferenceInterface", "create_model"]
+__all__ = ["SecurityModelInferenceConfig", "SecurityModelInferenceInterface", "create_model"]

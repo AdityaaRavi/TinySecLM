@@ -11,10 +11,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
-from tinyseclm_core.taxonomy import DatasetSplit, SecurityLabel, TaskType
+from tinyseclm_core.taxonomy import DatasetSplit, SecurityLabel, SecurityTaskType
 
 
-class StrictModel(BaseModel):
+class StrictSchemaBase(BaseModel):
     """Internal base class for TinySecLM's externally supplied data.
 
     All canonical models inherit from this class so misspelled, obsolete, or
@@ -25,7 +25,7 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Message(StrictModel):
+class Message(StrictSchemaBase):
     """One message in the content being analyzed.
 
     A list of messages can represent either a single suspicious message or a
@@ -39,7 +39,7 @@ class Message(StrictModel):
     text: str = Field(min_length=1)
 
 
-class DatasetProvenance(StrictModel):
+class DatasetProvenance(StrictSchemaBase):
     """Traceability, licensing, and transformation history for an example.
 
     Every canonical dataset example carries this model so a researcher can
@@ -61,7 +61,7 @@ class DatasetProvenance(StrictModel):
     redistribution_permitted: bool | None = None
 
 
-class EvidenceSpan(StrictModel):
+class EvidenceSpan(StrictSchemaBase):
     """An exact passage that supports a label or model assessment.
 
     Evidence is used by canonical examples, inference responses, evaluations,
@@ -88,7 +88,7 @@ class EvidenceSpan(StrictModel):
         return self
 
 
-class CanonicalSecurityExample(StrictModel):
+class CanonicalSecurityExample(StrictSchemaBase):
     """The central, source-independent dataset record used by TinySecLM.
 
     Dataset adapters produce this model, and validation, SFT preparation, and
@@ -103,7 +103,7 @@ class CanonicalSecurityExample(StrictModel):
     schema_version: str = "1.0"
     example_id: str = Field(min_length=1)
     messages: list[Message] = Field(min_length=1)
-    task: TaskType
+    task: SecurityTaskType
     label: SecurityLabel
     native_label: str | None = None
     split: DatasetSplit
@@ -130,7 +130,7 @@ class CanonicalSecurityExample(StrictModel):
         return self
 
 
-class ModelMetadata(StrictModel):
+class InferenceModelMetadata(StrictSchemaBase):
     """Operational details about how a model assessment was produced.
 
     Inference backends attach this model to ``SecurityAssessment`` so responses
@@ -152,7 +152,7 @@ class ModelMetadata(StrictModel):
     parsing_warnings: list[str] = Field(default_factory=list)
 
 
-class SecurityAssessment(StrictModel):
+class SecurityAssessment(StrictSchemaBase):
     """A parsed, runtime-independent assessment of analyzed messages.
 
     Model backends return this model after converting provider-specific output
@@ -168,10 +168,10 @@ class SecurityAssessment(StrictModel):
     tactics: list[str] = Field(default_factory=list)
     evidence: list[EvidenceSpan] = Field(default_factory=list)
     recommended_action: str | None = None
-    model_metadata: ModelMetadata | None = None
+    model_metadata: InferenceModelMetadata | None = None
 
 
-class AnalysisRequest(StrictModel):
+class SecurityAnalysisRequest(StrictSchemaBase):
     """Stable input accepted by inference backends and ``POST /v1/analyze``.
 
     API clients construct this model without knowing which model runtime is
@@ -184,7 +184,7 @@ class AnalysisRequest(StrictModel):
     request_id: str | None = Field(default=None, max_length=128)
 
 
-class AnalysisResponse(StrictModel):
+class SecurityAnalysisResponse(StrictSchemaBase):
     """Stable response envelope returned by inference and the HTTP API.
 
     The envelope stores the parsed canonical ``assessment``, echoes the request

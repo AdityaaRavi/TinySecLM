@@ -6,7 +6,7 @@
  * not calculate risk or reinterpret labels in the browser.
  */
 
-import type { AnalysisResponse } from "@tinyseclm/api-wrapper";
+import type { SecurityAnalysisResponse } from "@tinyseclm/api-wrapper";
 
 import { DeveloperDetails } from "./DeveloperDetails";
 
@@ -18,12 +18,12 @@ import { DeveloperDetails } from "./DeveloperDetails";
  * used only to highlight server-validated evidence; the component performs no
  * classification or scoring of its own.
  */
-interface Props {
-  response: AnalysisResponse;
+interface AssessmentCardProps {
+  response: SecurityAnalysisResponse;
   message: string;
 }
 
-export function AssessmentCard({ response, message }: Props) {
+export function AssessmentCard({ response, message }: AssessmentCardProps) {
   const { assessment } = response;
   const evidence = assessment.evidence.filter(
     (span) => span.message_index === 0,

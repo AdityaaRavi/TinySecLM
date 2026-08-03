@@ -1,6 +1,6 @@
 """Define and validate environment-backed configuration for the local API.
 
-``Settings`` centralizes backend selection, OpenAI-compatible connection
+``TinySecApiSettings`` centralizes backend selection, OpenAI-compatible connection
 options, request timeouts, local CORS origins, and privacy-safe logging defaults.
 The application factory consumes this model rather than reading environment
 variables throughout the service.
@@ -12,7 +12,7 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
-class Settings(BaseSettings):
+class TinySecApiSettings(BaseSettings):
     """Typed process configuration used to assemble the local API service.
 
     ``create_app`` instantiates this model from ``TINYSEC_*`` environment values

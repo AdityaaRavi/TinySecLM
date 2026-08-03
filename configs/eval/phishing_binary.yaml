@@ -1,5 +1,5 @@
 task: phishing_binary
-dataset_path: data/fixtures/sample_benchmark.jsonl
+dataset_path: data/examples/sample_benchmark.jsonl
 split: test
 prompt_path: configs/prompts/phishing_binary_v1.txt
 temperature: 0.0

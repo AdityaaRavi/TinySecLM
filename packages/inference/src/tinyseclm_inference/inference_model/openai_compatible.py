@@ -14,10 +14,14 @@ import httpx
 
 from tinyseclm_core.parsing import parse_assessment
 from tinyseclm_core.prompts import load_prompt
-from tinyseclm_core.schemas import AnalysisRequest, AnalysisResponse, ModelMetadata
+from tinyseclm_core.schemas import (
+    InferenceModelMetadata,
+    SecurityAnalysisRequest,
+    SecurityAnalysisResponse,
+)
 
 
-class OpenAICompatibleSecurityModel:
+class OpenAICompatibleChatCompletionsInference:
     """Inference adapter for a configured chat-completions-compatible server.
 
     Use this backend when a local or hosted runtime exposes the commonly used
@@ -50,7 +54,7 @@ class OpenAICompatibleSecurityModel:
         self.max_output_tokens = max_output_tokens
         self.prompt = load_prompt(prompt_path)
 
-    async def analyze(self, request: AnalysisRequest) -> AnalysisResponse:
+    async def analyze(self, request: SecurityAnalysisRequest) -> SecurityAnalysisResponse:
         """Call chat completions and parse the canonical JSON assessment."""
         headers = {"Content-Type": "application/json"}
         if self.api_key:
@@ -80,7 +84,7 @@ class OpenAICompatibleSecurityModel:
         usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
         assessment = parsed.assessment.model_copy(
             update={
-                "model_metadata": ModelMetadata(
+                "model_metadata": InferenceModelMetadata(
                     backend=self.backend_name,
                     model_name=self.model_name,
                     model_revision=body.get("model"),
@@ -92,7 +96,7 @@ class OpenAICompatibleSecurityModel:
                 )
             }
         )
-        return AnalysisResponse(
+        return SecurityAnalysisResponse(
             assessment=assessment,
             request_id=request.request_id,
             warnings=list(parsed.warnings),

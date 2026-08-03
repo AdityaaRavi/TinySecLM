@@ -16,7 +16,7 @@ from tinyseclm_core.schemas import SecurityAssessment
 
 
 @dataclass(frozen=True)
-class ParsedAssessment:
+class ParsedSecurityAssessment:
     """Result of converting raw model text into the canonical assessment.
 
     Inference backends and Inspect scorers receive this immutable value from
@@ -30,7 +30,7 @@ class ParsedAssessment:
     warnings: tuple[str, ...] = ()
 
 
-def parse_assessment(raw_output: str) -> ParsedAssessment:
+def parse_assessment(raw_output: str) -> ParsedSecurityAssessment:
     """Parse exact JSON, with narrow recovery for fenced or surrounding text."""
     text = raw_output.strip()
     warnings: list[str] = []
@@ -55,4 +55,4 @@ def parse_assessment(raw_output: str) -> ParsedAssessment:
         assessment = SecurityAssessment.model_validate(payload)
     except ValidationError as exc:
         raise ModelOutputError(f"model output violates assessment schema: {exc}") from exc
-    return ParsedAssessment(assessment=assessment, warnings=tuple(warnings))
+    return ParsedSecurityAssessment(assessment=assessment, warnings=tuple(warnings))

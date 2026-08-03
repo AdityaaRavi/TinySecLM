@@ -8,7 +8,10 @@
 
 import { useMemo, useState } from "react";
 
-import { TinySecClient, type AnalysisResponse } from "@tinyseclm/api-wrapper";
+import {
+  TinySecApiWrapper,
+  type SecurityAnalysisResponse,
+} from "@tinyseclm/api-wrapper";
 
 import { AnalysisForm } from "./components/AnalysisForm";
 import { AssessmentCard } from "./components/AssessmentCard";
@@ -20,9 +23,9 @@ export const EXAMPLES = [
 ];
 
 export function App() {
-  const client = useMemo(() => new TinySecClient(), []);
+  const client = useMemo(() => new TinySecApiWrapper(), []);
   const [text, setText] = useState(EXAMPLES[0] ?? "");
-  const [result, setResult] = useState<AnalysisResponse | null>(null);
+  const [result, setResult] = useState<SecurityAnalysisResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 

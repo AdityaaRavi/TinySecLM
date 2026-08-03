@@ -8,7 +8,7 @@ adapter boundaries and must never leak into downstream package logic.
 from enum import StrEnum
 
 
-class TaskType(StrEnum):
+class SecurityTaskType(StrEnum):
     """Canonical identifiers for prediction tasks supported by TinySecLM.
 
     Dataset examples store one of these values so adapters, training converters,

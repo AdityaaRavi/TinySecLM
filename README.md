@@ -31,7 +31,7 @@ The dependency rule is `core ← datasets/inference/training/evaluation ← api 
 
 ```text
 configs/                 versioned prompts and eval/serving examples
-data/fixtures/           small CC0 synthetic fixtures that are safe to commit
+data/examples/           small CC0 synthetic examples that are safe to commit
 data/raw/                ignored local source datasets
 data/processed/          ignored generated canonical/SFT artifacts
 packages/core/           canonical Pydantic contracts, prompt and parser utilities
@@ -107,8 +107,8 @@ The source of truth is `packages/core/src/tinyseclm_core/schemas.py`:
 - `CanonicalSecurityExample`: stable ID, messages, task, canonical/native labels, protected split, provenance, tactics, evidence, and open metadata.
 - `EvidenceSpan`: message index, exact quote, tactic, and optional validated offsets.
 - `SecurityAssessment`: label/risk plus optional tactics, evidence, action, and runtime metadata.
-- `ModelMetadata`: backend, model/revision, quantization, latency, token counts, raw output, and parse warnings.
-- `AnalysisRequest` / `AnalysisResponse`: the stable inference and HTTP boundary.
+- `InferenceModelMetadata`: backend, model/revision, quantization, latency, token counts, raw output, and parse warnings.
+- `SecurityAnalysisRequest` / `SecurityAnalysisResponse`: the stable inference and HTTP boundary.
 
 The initial taxonomy supports `binary_phishing_detection`, labels `benign`/`phishing`, and splits `train`/`validation`/`test`. Pydantic rejects extra fields, empty messages, unsupported enum values, out-of-range risk scores, and malformed evidence.
 
@@ -190,7 +190,7 @@ After exporting/normalizing per-sample records to the documented JSONL fields (`
 
 ```bash
 uv run tinysec-eval aggregate \
-  --predictions data/fixtures/sample_predictions.jsonl \
+  --predictions data/examples/sample_predictions.jsonl \
   --output runs/example-summary.json
 ```
 
@@ -214,19 +214,19 @@ from collections.abc import Iterable, Mapping
 from typing import Any, ClassVar
 
 from tinyseclm_core.schemas import CanonicalSecurityExample, DatasetProvenance, Message
-from tinyseclm_core.taxonomy import DatasetSplit, SecurityLabel, TaskType
-from tinyseclm_datasets.base import AdapterMetadata, ConversionReport
+from tinyseclm_core.taxonomy import DatasetSplit, SecurityLabel, SecurityTaskType
+from tinyseclm_datasets.base import DatasetAdapterMetadata, DatasetConversionReport
 
 NAMESPACE = uuid.UUID("f434684c-f209-4bff-b7e5-481084cbc943")
 
 
 class ExampleCorpusAdapter:
-    metadata = AdapterMetadata(
+    metadata = DatasetAdapterMetadata(
         name="example-corpus",
         version="2026-01",
         license_id="CC-BY-4.0",
         source_url="https://example.org/dataset-card",
-        supported_tasks=(TaskType.BINARY_PHISHING_DETECTION,),
+        supported_tasks=(SecurityTaskType.BINARY_PHISHING_DETECTION,),
         redistribution_permitted=True,
     )
     label_map: ClassVar[dict[str, SecurityLabel]] = {
@@ -250,7 +250,7 @@ class ExampleCorpusAdapter:
         return CanonicalSecurityExample(
             example_id=f"example-corpus-{uuid.uuid5(NAMESPACE, native_id)}",
             messages=[Message(role="sender", text=text)],
-            task=TaskType.BINARY_PHISHING_DETECTION,
+            task=SecurityTaskType.BINARY_PHISHING_DETECTION,
             label=self.label_map[native_label],
             native_label=native_label,
             split=split,
@@ -267,8 +267,8 @@ class ExampleCorpusAdapter:
             ),
         )
 
-    def convert(self) -> ConversionReport:
-        report = ConversionReport()
+    def convert(self) -> DatasetConversionReport:
+        report = DatasetConversionReport()
         for index, record in enumerate(self.load_native(), start=1):
             try:
                 report.records.append(self.convert_record(record))
@@ -299,7 +299,7 @@ No dynamic imports or arbitrary module loading are used.
 
 ### Step 4: add fixture records
 
-Add 2–8 tiny records under `data/fixtures/`. They must be independently authored, explicitly redistributable, or transformed enough only when the source license permits it. Cover every label and relevant split without copying sensitive real messages. Inject the fixture path/source into the adapter test; unit tests must not fetch the full dataset.
+Add 2–8 tiny records under `data/examples/`. They must be independently authored, explicitly redistributable, or transformed enough only when the source license permits it. Cover every label and relevant split without copying sensitive real messages. Inject the example path/source into the adapter test; unit tests must not fetch the full dataset.
 
 ### Step 5: add tests
 
@@ -365,7 +365,7 @@ Adapter pull-request checklist:
 
 ## Adding an inference backend
 
-Implement `SecurityModelInferenceInterface` under `packages/inference/src/tinyseclm_inference/inference_model/`, return only `AnalysisResponse`, isolate optional runtime dependencies in that package, expose explicit configuration/timeouts, preserve raw output and metadata, and add it to the small mapping in `factory.py`. Mock the runtime transport in tests and add API integration coverage. Do not import the concrete model into routes or the playground; clients should require no change.
+Implement `SecurityModelInferenceInterface` under `packages/inference/src/tinyseclm_inference/inference_model/`, return only `SecurityAnalysisResponse`, isolate optional runtime dependencies in that package, expose explicit configuration/timeouts, preserve raw output and metadata, and add it to the small mapping in `factory.py`. Mock the runtime transport in tests and add API integration coverage. Do not import the concrete model into routes or the playground; clients should require no change.
 
 ## Adding a UI
 

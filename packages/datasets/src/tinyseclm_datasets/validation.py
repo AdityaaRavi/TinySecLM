@@ -16,7 +16,7 @@ from tinyseclm_core.schemas import CanonicalSecurityExample
 
 
 @dataclass(frozen=True)
-class ValidationIssue:
+class DatasetValidationIssue:
     """One cross-record problem found in an otherwise parseable dataset.
 
     ``validate_records`` creates these immutable values for duplicate IDs and
@@ -39,14 +39,16 @@ def normalized_content_hash(example: CanonicalSecurityExample) -> str:
     return hashlib.sha256(normalized.encode()).hexdigest()
 
 
-def validate_records(records: Sequence[CanonicalSecurityExample]) -> list[ValidationIssue]:
+def validate_records(records: Sequence[CanonicalSecurityExample]) -> list[DatasetValidationIssue]:
     """Return duplicate and split-leakage violations across valid records."""
-    issues: list[ValidationIssue] = []
+    issues: list[DatasetValidationIssue] = []
     ids = Counter(record.example_id for record in records)
     for example_id, count in sorted(ids.items()):
         if count > 1:
             issues.append(
-                ValidationIssue("duplicate_id", f"example ID occurs {count} times", (example_id,))
+                DatasetValidationIssue(
+                    "duplicate_id", f"example ID occurs {count} times", (example_id,)
+                )
             )
 
     by_content: dict[str, list[CanonicalSecurityExample]] = defaultdict(list)
@@ -57,7 +59,7 @@ def validate_records(records: Sequence[CanonicalSecurityExample]) -> list[Valida
         if len(splits) > 1:
             ids_tuple = tuple(sorted(record.example_id for record in matches))
             issues.append(
-                ValidationIssue(
+                DatasetValidationIssue(
                     "split_leakage",
                     f"normalized content appears across splits: {sorted(splits)}",
                     ids_tuple,

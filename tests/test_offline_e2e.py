@@ -12,14 +12,16 @@ import httpx
 import pytest
 
 from tinyseclm_api.app import create_app
-from tinyseclm_api.settings import Settings
+from tinyseclm_api.settings import TinySecApiSettings
 from tinyseclm_core.parsing import parse_assessment
 from tinyseclm_core.prompts import load_prompt
-from tinyseclm_core.schemas import AnalysisRequest
+from tinyseclm_core.schemas import SecurityAnalysisRequest
 from tinyseclm_datasets.adapters.fixture_dataset import FixtureDatasetAdapter
 from tinyseclm_datasets.io import read_jsonl, write_jsonl
 from tinyseclm_eval.aggregate import aggregate_predictions
-from tinyseclm_inference.inference_model.mock import MockSecurityModel
+from tinyseclm_inference.inference_model.mock import (
+    DeterministicMockSecurityModelInference,
+)
 
 
 @pytest.mark.asyncio
@@ -30,11 +32,11 @@ async def test_complete_offline_fixture_flow(tmp_path: Path) -> None:
     write_jsonl(canonical_path, converted.records)
     examples = read_jsonl(canonical_path)
     prompt = load_prompt(Path("configs/prompts/phishing_binary_v1.txt"))
-    model = MockSecurityModel()
+    model = DeterministicMockSecurityModelInference()
     predictions: list[dict[str, object]] = []
     for example in examples:
         assert example.messages[0].text in prompt.render(example.messages)
-        response = await model.analyze(AnalysisRequest(messages=example.messages))
+        response = await model.analyze(SecurityAnalysisRequest(messages=example.messages))
         metadata = response.assessment.model_metadata
         assert metadata is not None and metadata.raw_output is not None
         parsed = parse_assessment(metadata.raw_output)
@@ -60,7 +62,7 @@ async def test_complete_offline_fixture_flow(tmp_path: Path) -> None:
     assert summary["total_records"] == 6
     assert summary["valid_structured_output_rate"] == 1.0
 
-    app = create_app(Settings(), model)
+    app = create_app(TinySecApiSettings(), model)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:

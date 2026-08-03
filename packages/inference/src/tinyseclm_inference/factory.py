@@ -1,6 +1,6 @@
 """Create the configured ``SecurityModelInferenceInterface`` implementation.
 
-``BackendConfig`` describes runtime inputs and ``create_model`` maps a small
+``SecurityModelInferenceConfig`` describes runtime inputs and ``create_model`` maps a small
 reviewed set of backend names to classes in the ``inference_model`` subpackage.
 The resulting object performs inference for the API or CLI; it is not an input
 schema, output schema, model weight loader, or model-server process.
@@ -9,14 +9,14 @@ schema, output schema, model weight loader, or model-server process.
 from dataclasses import dataclass
 
 from tinyseclm_inference.inference_model import (
-    MockSecurityModel,
-    OpenAICompatibleSecurityModel,
+    DeterministicMockSecurityModelInference,
+    OpenAICompatibleChatCompletionsInference,
 )
 from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 
 @dataclass(frozen=True)
-class BackendConfig:
+class SecurityModelInferenceConfig:
     """Inputs used to select a ``SecurityModelInferenceInterface`` implementation.
 
     API settings and the inference CLI populate this immutable value before
@@ -35,12 +35,12 @@ class BackendConfig:
     max_output_tokens: int = 128
 
 
-def create_model(config: BackendConfig) -> SecurityModelInferenceInterface:
+def create_model(config: SecurityModelInferenceConfig) -> SecurityModelInferenceInterface:
     """Return the selected concrete inference implementation."""
     if config.backend == "mock":
-        return MockSecurityModel(model_name=config.model_name)
+        return DeterministicMockSecurityModelInference(model_name=config.model_name)
     if config.backend == "openai-compatible":
-        return OpenAICompatibleSecurityModel(
+        return OpenAICompatibleChatCompletionsInference(
             base_url=config.base_url,
             model_name=config.model_name,
             api_key=config.api_key,
