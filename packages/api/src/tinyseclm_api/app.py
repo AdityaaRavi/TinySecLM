@@ -16,10 +16,13 @@ from tinyseclm_api.routes.health import router as health_router
 from tinyseclm_api.settings import Settings
 from tinyseclm_core.versioning import API_SCHEMA_VERSION
 from tinyseclm_inference.factory import BackendConfig, create_model
-from tinyseclm_inference.protocol import SecurityModel
+from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 
-def create_app(settings: Settings | None = None, model: SecurityModel | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    model: SecurityModelInferenceInterface | None = None,
+) -> FastAPI:
     """Create an API instance with an optionally injected backend for tests."""
     active_settings = settings or Settings()
     active_model = model or create_model(

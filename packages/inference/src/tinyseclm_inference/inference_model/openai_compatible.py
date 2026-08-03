@@ -1,4 +1,4 @@
-"""Adapt a configurable chat-completions endpoint to ``SecurityModel``.
+"""Adapt a chat-completions endpoint to ``SecurityModelInferenceInterface``.
 
 The backend renders the versioned prompt, performs an async HTTP request with an
 explicit timeout, parses the returned text through the canonical parser, and

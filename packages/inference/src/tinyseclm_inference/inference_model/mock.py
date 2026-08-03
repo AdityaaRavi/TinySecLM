@@ -20,7 +20,7 @@ from tinyseclm_core.taxonomy import SecurityLabel
 
 
 class MockSecurityModel:
-    """Deterministic ``SecurityModel`` implementation for offline development.
+    """Deterministic ``SecurityModelInferenceInterface`` for offline development.
 
     Unit tests, the demo API, and the playground use this backend when no real
     model server is available. It stores only a display model name and applies a

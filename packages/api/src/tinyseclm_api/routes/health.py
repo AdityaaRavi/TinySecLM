@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from tinyseclm_api.dependencies import get_model
 from tinyseclm_core.versioning import API_SCHEMA_VERSION
-from tinyseclm_inference.protocol import SecurityModel
+from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 router = APIRouter()
 
@@ -34,7 +34,9 @@ class HealthResponse(BaseModel):
 
 
 @router.get("/health", response_model=HealthResponse)
-async def health(model: Annotated[SecurityModel, Depends(get_model)]) -> HealthResponse:
+async def health(
+    model: Annotated[SecurityModelInferenceInterface, Depends(get_model)],
+) -> HealthResponse:
     """Report service readiness without invoking the model."""
     return HealthResponse(
         status="ok",

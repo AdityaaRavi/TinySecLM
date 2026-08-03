@@ -10,7 +10,7 @@ Use when integrating a runtime behind the stable API. Know its official client A
 
 ## Procedure
 
-1. Implement async `SecurityModel`; keep runtime packages isolated.
+1. Implement `SecurityModelInferenceInterface`; keep runtime packages isolated.
 2. Add explicit settings, credentials-from-environment, decoding, and timeouts.
 3. Parse through canonical parsing; preserve raw output, latency, revision, quantization, tokens, and warnings.
 4. Log no message content by default.

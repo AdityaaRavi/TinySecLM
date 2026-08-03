@@ -1,4 +1,4 @@
-"""Create the configured concrete implementation of ``SecurityModel``.
+"""Create the configured ``SecurityModelInferenceInterface`` implementation.
 
 ``BackendConfig`` describes runtime inputs and ``create_model`` maps a small
 reviewed set of backend names to classes in the ``inference_model`` subpackage.
@@ -12,12 +12,12 @@ from tinyseclm_inference.inference_model import (
     MockSecurityModel,
     OpenAICompatibleSecurityModel,
 )
-from tinyseclm_inference.protocol import SecurityModel
+from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 
 @dataclass(frozen=True)
 class BackendConfig:
-    """Inputs used to select and initialize a ``SecurityModel`` implementation.
+    """Inputs used to select a ``SecurityModelInferenceInterface`` implementation.
 
     API settings and the inference CLI populate this immutable value before
     calling ``create_model``. It stores the selected backend and model name plus
@@ -35,7 +35,7 @@ class BackendConfig:
     max_output_tokens: int = 128
 
 
-def create_model(config: BackendConfig) -> SecurityModel:
+def create_model(config: BackendConfig) -> SecurityModelInferenceInterface:
     """Return the selected concrete inference implementation."""
     if config.backend == "mock":
         return MockSecurityModel(model_name=config.model_name)

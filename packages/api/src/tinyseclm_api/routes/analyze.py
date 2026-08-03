@@ -1,6 +1,6 @@
 """Implement the versioned endpoint that analyzes untrusted message content.
 
-The route validates the canonical request, delegates to ``SecurityModel`` with
+The route validates the request, delegates to ``SecurityModelInferenceInterface`` with
 an explicit timeout, returns the canonical response, and translates expected
 backend failures into sanitized HTTP errors. Logging is metadata-only unless
 the developer has deliberately enabled content logging.
@@ -20,7 +20,7 @@ from tinyseclm_api.dependencies import get_model, get_settings
 from tinyseclm_api.settings import Settings
 from tinyseclm_core.errors import ModelOutputError
 from tinyseclm_core.schemas import AnalysisRequest, AnalysisResponse
-from tinyseclm_inference.protocol import SecurityModel
+from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 router = APIRouter(prefix="/v1")
 logger = logging.getLogger("tinyseclm.api")
@@ -33,7 +33,7 @@ def _log_event(event: str, **fields: object) -> None:
 @router.post("/analyze", response_model=AnalysisResponse)
 async def analyze(
     request: AnalysisRequest,
-    model: Annotated[SecurityModel, Depends(get_model)],
+    model: Annotated[SecurityModelInferenceInterface, Depends(get_model)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> AnalysisResponse:
     """Analyze messages without logging their contents by default."""

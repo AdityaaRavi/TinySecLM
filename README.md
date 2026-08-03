@@ -17,7 +17,7 @@ flowchart LR
     Canonical --> SFT["SFT preparation"]
     Canonical --> Inspect["Inspect AI task"]
     Inspect --> Artifacts["Inspect logs + JSON/JSONL metrics"]
-    Request["API request\ncore schema"] --> Backend["SecurityModel backend"]
+    Request["API request\ncore schema"] --> Backend["SecurityModelInferenceInterface"]
     Backend --> Assessment["Security assessment\ncore schema"]
     Assessment --> API["FastAPI /v1"]
     API --> Client["TypeScript API wrapper"]
@@ -365,7 +365,7 @@ Adapter pull-request checklist:
 
 ## Adding an inference backend
 
-Implement the async `SecurityModel` protocol under `packages/inference/src/tinyseclm_inference/inference_model/`, return only `AnalysisResponse`, isolate optional runtime dependencies in that package, expose explicit configuration/timeouts, preserve raw output and metadata, and add it to the small mapping in `factory.py`. Mock the runtime transport in tests and add API integration coverage. Do not import the concrete model into routes or the playground; clients should require no change.
+Implement `SecurityModelInferenceInterface` under `packages/inference/src/tinyseclm_inference/inference_model/`, return only `AnalysisResponse`, isolate optional runtime dependencies in that package, expose explicit configuration/timeouts, preserve raw output and metadata, and add it to the small mapping in `factory.py`. Mock the runtime transport in tests and add API integration coverage. Do not import the concrete model into routes or the playground; clients should require no change.
 
 ## Adding a UI
 

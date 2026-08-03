@@ -8,12 +8,12 @@ make API tests able to inject a deterministic model and explicit settings.
 from fastapi import Request
 
 from tinyseclm_api.settings import Settings
-from tinyseclm_inference.protocol import SecurityModel
+from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
 
-def get_model(request: Request) -> SecurityModel:
+def get_model(request: Request) -> SecurityModelInferenceInterface:
     """Return the application-scoped inference backend."""
-    model: SecurityModel = request.app.state.model
+    model: SecurityModelInferenceInterface = request.app.state.model
     return model
 
 

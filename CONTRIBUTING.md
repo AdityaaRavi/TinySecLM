@@ -21,7 +21,7 @@ New adapters must follow the README's ten-step guide and include source/version/
 
 ## Backends
 
-Implement `SecurityModel`, isolate runtime dependencies, use async I/O and timeouts, parse canonical output, preserve raw output/metadata, log no content by default, register explicitly in the factory, and add mocked backend plus API tests. Document hosted data flow and limitations.
+Implement `SecurityModelInferenceInterface`, isolate runtime dependencies, use async I/O and timeouts, parse canonical output, preserve raw output/metadata, log no content by default, register explicitly in the factory, and add mocked backend plus API tests. Document hosted data flow and limitations.
 
 ## Pull request checklist
 

@@ -1,4 +1,4 @@
-"""Concrete model-execution implementations of the ``SecurityModel`` protocol.
+"""Concrete implementations of ``SecurityModelInferenceInterface``.
 
 This subpackage separates runnable inference adapters from the shared protocol,
 factory, and command-line boundary. ``MockSecurityModel`` executes deterministic

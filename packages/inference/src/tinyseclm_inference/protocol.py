@@ -10,7 +10,7 @@ from typing import Protocol
 from tinyseclm_core.schemas import AnalysisRequest, AnalysisResponse
 
 
-class SecurityModel(Protocol):
+class SecurityModelInferenceInterface(Protocol):
     """Async interface that every swappable inference backend must satisfy.
 
     The API and command-line client depend on this protocol rather than a model
