@@ -32,6 +32,18 @@ Every meaningful experiment records model/tokenizer names and revisions; dataset
 
 Use Python 3.11+, strict typing, Pydantic v2, small explicit modules, descriptive names, public API docstrings, structured errors, deterministic transformations, and minimal dependencies. Avoid hidden global state and speculative frameworks. Use dependency injection only when it improves testing. Unit tests are offline and download no weights.
 
+### Type naming
+
+Names for new classes, protocols, interfaces, Pydantic models, dataclasses, typed dictionaries, and configuration objects must communicate both their TinySecLM domain and their concrete responsibility without requiring documentation to disambiguate them.
+
+- Prefer role-specific names such as `SecurityAnalysisRequest`, `DatasetConversionReport`, `TinySecApiSettings`, and `SecurityModelInferenceInterface`.
+- Name protocols and behavioral contracts with an `Interface` suffix. Name concrete implementations for the mechanism they use, such as `OpenAICompatibleChatCompletionsInference`.
+- Name request, response, result, metadata, and configuration types for the operation or subsystem they belong to. Do not introduce bare names such as `Request`, `Response`, `Result`, `Metadata`, `Settings`, or `Config`.
+- Name component property interfaces after their component, such as `AnalysisFormProps`; do not use a standalone `Props` interface.
+- Avoid vague architectural nouns such as `Manager`, `Handler`, `Helper`, `Processor`, `Service`, or `Model` unless the complete name states exactly what the type manages, handles, processes, serves, or models.
+- Keep mirrored Python, OpenAPI, and TypeScript contract names synchronized. Search for existing domain terminology before creating a new type instead of introducing a synonym or duplicate contract.
+- Treat a clarifying docstring as additional context, not compensation for an ambiguous name. If a reviewer cannot identify a type's purpose from its name and package, rename it before considering the change complete.
+
 Before editing, inspect the nearest package instructions, interfaces, and tests. Make the smallest coherent change; preserve public contracts unless intentionally versioning them; update tests and docs with behavior; avoid unrelated refactors. Call out assumptions, deviations, failures, skipped checks, compatibility risks, and licensing uncertainty.
 
 Run the smallest relevant checks, then before broad work is complete:
