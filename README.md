@@ -178,6 +178,22 @@ not a generalization claim. Prediction JSONL, summary, and error artifacts are
 kept in ignored `runs/` output with the dataset hash, split/selection method,
 prompt, model, device, and decoding metadata.
 
+#### Dataset attribution and reuse
+
+The MeAJOR v2.0 release is used under its
+[CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/). Cite it as:
+
+> Cardoso, Francisco; Vitorino, João; Mendes, Paulo; Maia, Eva; Praça, Isabel
+> (2026). _MeAJOR: Merged email Assets from Joint Open-source Repositories_
+> (Version 2.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.18471483
+
+Redistributions and derived datasets must retain this attribution, link the
+license, and state any changes. MeAJOR contains anonymized material aggregated
+from public email corpora; consult the
+[dataset record](https://zenodo.org/records/18471483) and the source-corpus
+terms before any use beyond this local research workflow. Raw dataset files are
+not included in this repository.
+
 ### Research client examples
 
 The local research client calls the same versioned API used for experiments and
