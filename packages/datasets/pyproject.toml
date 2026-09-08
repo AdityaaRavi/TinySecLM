@@ -15,4 +15,3 @@ tinysec-data = "tinyseclm_datasets.cli:app"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-

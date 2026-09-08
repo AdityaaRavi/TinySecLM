@@ -10,6 +10,9 @@ import pytest
 
 from tinyseclm_api.app import create_app
 from tinyseclm_api.settings import TinySecApiSettings
+from tinyseclm_inference.inference_model.local_transformers import (
+    LocalTransformersSecurityModelInference,
+)
 from tinyseclm_inference.inference_model.mock import (
     DeterministicMockSecurityModelInference,
 )
@@ -26,6 +29,17 @@ def test_settings_accept_comma_separated_cors_origins(monkeypatch: pytest.Monkey
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
+
+
+def test_app_configures_local_transformers_without_loading_weights(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    app = create_app(
+        TinySecApiSettings(
+            backend="local-transformers",
+            model_name="Qwen2.5-0.5B-Instruct",
+            local_model_path=tmp_path,
+        )
+    )
+    assert isinstance(app.state.model, LocalTransformersSecurityModelInference)
 
 
 @pytest.mark.asyncio

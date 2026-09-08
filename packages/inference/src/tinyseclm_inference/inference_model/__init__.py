@@ -1,12 +1,13 @@
 """Concrete implementations of ``SecurityModelInferenceInterface``.
 
 This subpackage separates runnable inference adapters from the shared protocol,
-factory, and command-line boundary. ``DeterministicMockSecurityModelInference``
-executes deterministic fixture logic in-process, while
-``OpenAICompatibleChatCompletionsInference`` delegates
-generation to an HTTP model server and converts its output to canonical schemas.
+factory, and command-line boundary. It includes a deterministic fixture backend,
+an HTTP adapter, and a local Transformers adapter for a Qwen checkpoint.
 """
 
+from tinyseclm_inference.inference_model.local_transformers import (
+    LocalTransformersSecurityModelInference,
+)
 from tinyseclm_inference.inference_model.mock import DeterministicMockSecurityModelInference
 from tinyseclm_inference.inference_model.openai_compatible import (
     OpenAICompatibleChatCompletionsInference,
@@ -14,5 +15,6 @@ from tinyseclm_inference.inference_model.openai_compatible import (
 
 __all__ = [
     "DeterministicMockSecurityModelInference",
+    "LocalTransformersSecurityModelInference",
     "OpenAICompatibleChatCompletionsInference",
 ]

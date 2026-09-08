@@ -7,6 +7,10 @@ stable offline responses without loading weights or contacting an endpoint.
 import pytest
 
 from tinyseclm_core.schemas import Message, SecurityAnalysisRequest
+from tinyseclm_inference.factory import SecurityModelInferenceConfig, create_model
+from tinyseclm_inference.inference_model.local_transformers import (
+    LocalTransformersSecurityModelInference,
+)
 from tinyseclm_inference.inference_model.mock import (
     DeterministicMockSecurityModelInference,
 )
@@ -31,3 +35,25 @@ async def test_mock_backend_is_deterministic() -> None:
     second = await DeterministicMockSecurityModelInference().analyze(request)
     assert first.assessment.label == second.assessment.label
     assert first.assessment.risk_score == second.assessment.risk_score
+
+
+def test_local_transformers_factory_requires_a_checkpoint_path() -> None:
+    with pytest.raises(ValueError, match="requires local_model_path"):
+        create_model(
+            SecurityModelInferenceConfig(
+                backend="local-transformers",
+                model_name="Qwen2.5-0.5B-Instruct",
+            )
+        )
+
+
+def test_local_transformers_factory_defers_optional_runtime_imports(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    model = create_model(
+        SecurityModelInferenceConfig(
+            backend="local-transformers",
+            model_name="Qwen2.5-0.5B-Instruct",
+            local_model_path=tmp_path,
+        )
+    )
+    assert isinstance(model, LocalTransformersSecurityModelInference)
+    assert model.model_path == tmp_path

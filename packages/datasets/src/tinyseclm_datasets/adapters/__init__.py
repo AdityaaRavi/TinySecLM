@@ -5,5 +5,6 @@ reviewable registry change and never executes dynamically discovered code.
 """
 
 from tinyseclm_datasets.adapters.fixture_dataset import FixtureDatasetAdapter
+from tinyseclm_datasets.adapters.meajor_v2 import MeajorV2DatasetAdapter
 
-__all__ = ["FixtureDatasetAdapter"]
+__all__ = ["FixtureDatasetAdapter", "MeajorV2DatasetAdapter"]

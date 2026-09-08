@@ -34,6 +34,9 @@ def create_app(
             timeout_seconds=active_settings.openai_timeout_seconds,
             temperature=active_settings.temperature,
             max_output_tokens=active_settings.max_output_tokens,
+            local_model_path=active_settings.local_model_path,
+            local_device=active_settings.local_device,
+            local_torch_dtype=active_settings.local_torch_dtype,
         )
     )
     application = FastAPI(

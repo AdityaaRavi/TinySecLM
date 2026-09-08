@@ -6,6 +6,7 @@ The application factory consumes this model rather than reading environment
 variables throughout the service.
 """
 
+from pathlib import Path
 from typing import Annotated
 
 from pydantic import Field, field_validator
@@ -33,6 +34,9 @@ class TinySecApiSettings(BaseSettings):
     openai_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     temperature: float = Field(default=0.0, ge=0, le=2)
     max_output_tokens: int = Field(default=128, gt=0, le=4096)
+    local_model_path: Path | None = None
+    local_device: str = "auto"
+    local_torch_dtype: str = "auto"
     request_timeout_seconds: float = Field(default=45.0, gt=0, le=600)
     log_message_content: bool = False
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]

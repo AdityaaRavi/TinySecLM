@@ -1,5 +1,7 @@
 backend: mock
 model_name: mock-security-model
+# For a direct Qwen checkpoint, use backend: local-transformers and set
+# TINYSEC_LOCAL_MODEL_PATH to the checkpoint directory outside this repository.
 host: 127.0.0.1
 port: 8000
 cors_origins:

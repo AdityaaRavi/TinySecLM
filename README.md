@@ -98,6 +98,98 @@ uv run tinysec-api
 
 The optional key comes only from `TINYSEC_OPENAI_API_KEY`. No commercial provider is hardcoded. The backend uses `POST {base_url}/chat/completions`, `max_tokens`, and the standard `choices[0].message.content` response. Confirm those fields against the chosen server. Content logging is off unless `TINYSEC_LOG_MESSAGE_CONTENT=true` is deliberately set for development.
 
+### Run a local Qwen checkpoint
+
+The `local-transformers` backend loads a complete local Hugging Face Qwen
+checkpoint in-process; it does not start a model server, download files, or send
+message content over the network. Install the optional runtime once in the
+repository checkout:
+
+```bash
+uv sync --extra local-transformers
+```
+
+Set `TINYSEC_LOCAL_MODEL_PATH` to the checkpoint directory (the directory that
+contains `config.json`, tokenizer files, and every model-weight shard), then
+start the API normally:
+
+```bash
+TINYSEC_BACKEND=local-transformers \
+TINYSEC_MODEL_NAME=Qwen2.5-1.5B-Instruct \
+TINYSEC_LOCAL_MODEL_PATH=/path/to/Qwen2.5-1.5B-Instruct \
+TINYSEC_LOCAL_DEVICE=auto \
+TINYSEC_LOCAL_TORCH_DTYPE=auto \
+uv run tinysec-api
+```
+
+For the playground, put those same values in `.env` and run `make demo`; the
+demo launcher now respects the configured backend instead of forcing the mock.
+
+`auto` prefers Apple Silicon MPS, then CUDA, then CPU. Set
+`TINYSEC_LOCAL_DEVICE=cpu` to diagnose accelerator problems, or set
+`TINYSEC_LOCAL_TORCH_DTYPE=float16` if the checkpoint/runtime requires it. The
+loader uses Hugging Face's local-only mode and rejects a missing checkpoint
+directory. It uses Qwen's chat template with the same system/user structure as
+the repository's chat SFT records. The model must be trained or prompted to
+return the canonical JSON assessment; malformed output is reported as an API
+error rather than silently converted to a label.
+
+The equivalent one-message shell command is:
+
+```bash
+uv run tinysec-infer analyze \
+  --backend local-transformers \
+  --model-name Qwen2.5-1.5B-Instruct \
+  --local-model-path /path/to/Qwen2.5-1.5B-Instruct \
+  --text "Your account is locked. Verify your password now."
+```
+
+### Initial local Qwen baseline
+
+An initial **zero-shot** baseline was run with `Qwen2.5-1.5B-Instruct` through
+the `local-transformers` backend on Apple Silicon MPS. The checkpoint was
+loaded from the configured local path; no weights were changed and no message
+content was sent to a hosted service.
+
+The current baseline uses [MeAJOR v2.0](https://doi.org/10.5281/zenodo.18471483),
+an anonymized CC-BY-4.0 corpus of 108,685 emails with documented labels
+(`0 = benign`, `1 = phishing`). Because the release has no native partitions,
+the local adapter assigns deterministic 80/10/10 train/validation/test splits
+from each normalized email-content hash, keeping exact duplicates together.
+
+A predeclared, balanced 100-example sample (50 benign, 50
+phishing) selected deterministically from that held-out test assignment. The
+run used `phishing_binary_v1` with deterministic decoding (`temperature=0`,
+`max_output_tokens=128`); no weights, prompt, threshold, or model setting was
+changed based on these results.
+
+| Metric                            |                 Result |
+| --------------------------------- | ---------------------: |
+| Accuracy                          |         57.0% (57/100) |
+| Phishing precision / recall / F1  |  53.8% / 100.0% / 0.70 |
+| False positives / false negatives |                 43 / 0 |
+| Valid structured-output rate      |                 100.0% |
+| Mean latency                      | 6.35 seconds per email |
+
+The fresh model caught every phishing email in this sample but over-classified
+benign mail (86% false-positive rate); 91 responses also needed Markdown-fence
+recovery. This is a reproducible zero-shot baseline for SFT and error analysis,
+not a generalization claim. Prediction JSONL, summary, and error artifacts are
+kept in ignored `runs/` output with the dataset hash, split/selection method,
+prompt, model, device, and decoding metadata.
+
+### Research client examples
+
+The local research client calls the same versioned API used for experiments and
+shows the selected backend, model, latency, risk score, and parser warnings.
+These screenshots illustrate its current benign and phishing assessments; they
+are examples of model output, not a safety guarantee.
+
+<p align="center">
+  <img src="docs/pics/begnin-sample.png" alt="Research client showing a likely benign Qwen assessment" width="45%">
+  <img src="docs/pics/phishing-sample.png" alt="Research client showing a likely phishing Qwen assessment" width="45%">
+</p>
+
 ## Canonical schemas
 
 The source of truth is `packages/core/src/tinyseclm_core/schemas.py`:

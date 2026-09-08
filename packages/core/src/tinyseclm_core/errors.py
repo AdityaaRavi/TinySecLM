@@ -36,3 +36,13 @@ class ModelOutputError(TinySecLMError):
     use the distinction to record parse failures, produce safe API errors, and
     preserve the original model output for later error analysis.
     """
+
+
+class ModelInferenceRuntimeError(TinySecLMError):
+    """Indicate that a configured inference runtime cannot load or execute safely.
+
+    Backends raise this error for expected local-runtime failures such as missing
+    optional dependencies or an incomplete checkpoint.  Application boundaries
+    can return a sanitized backend failure without exposing a traceback or
+    accidentally treating a programming defect as an expected model failure.
+    """

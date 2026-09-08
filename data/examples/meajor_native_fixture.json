@@ -1,0 +1,13 @@
+{
+    "_source_row_index": 1,
+    "sender_domain": "example.org",
+    "receiver_domain": "recipient.example",
+    "date": "2026-09-07T12:00:00Z",
+    "subject": "Project schedule update",
+    "body": "The review is now scheduled for Thursday at 2 PM.",
+    "urls": null,
+    "attachment_types": null,
+    "language": "en",
+    "source": "synthetic-fixture",
+  "label": 0
+}

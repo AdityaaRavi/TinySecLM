@@ -11,6 +11,9 @@ dependencies = [
   "tinyseclm-training",
 ]
 
+[project.optional-dependencies]
+local-transformers = ["tinyseclm-inference[local-transformers]"]
+
 [dependency-groups]
 dev = [
   "mypy>=1.15,<2",
@@ -56,4 +59,3 @@ plugins = ["pydantic.mypy"]
 addopts = "-ra"
 testpaths = ["packages", "tests"]
 asyncio_mode = "auto"
-

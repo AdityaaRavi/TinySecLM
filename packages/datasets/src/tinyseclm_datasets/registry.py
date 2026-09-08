@@ -5,6 +5,13 @@ It deliberately avoids dynamic imports so available conversion code is obvious
 and auditable.
 """
 
-from tinyseclm_datasets.adapters import FixtureDatasetAdapter
+from tinyseclm_datasets.adapters import (
+    FixtureDatasetAdapter,
+    MeajorV2DatasetAdapter,
+)
+from tinyseclm_datasets.base import DatasetAdapterInterface
 
-DATASET_ADAPTERS = {"fixture": FixtureDatasetAdapter}
+DATASET_ADAPTERS: dict[str, type[DatasetAdapterInterface]] = {
+    "fixture": FixtureDatasetAdapter,
+    "meajor-v2": MeajorV2DatasetAdapter,
+}

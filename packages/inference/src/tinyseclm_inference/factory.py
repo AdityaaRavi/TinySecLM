@@ -7,9 +7,11 @@ schema, output schema, model weight loader, or model-server process.
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from tinyseclm_inference.inference_model import (
     DeterministicMockSecurityModelInference,
+    LocalTransformersSecurityModelInference,
     OpenAICompatibleChatCompletionsInference,
 )
 from tinyseclm_inference.protocol import SecurityModelInferenceInterface
@@ -21,7 +23,8 @@ class SecurityModelInferenceConfig:
 
     API settings and the inference CLI populate this immutable value before
     calling ``create_model``. It stores the selected backend and model name plus
-    OpenAI-compatible connection, authentication, timeout, and decoding options.
+    OpenAI-compatible connection, authentication, timeout, decoding options, and
+    local Transformers checkpoint options.
     The factory ignores fields that are irrelevant to the mock backend, keeping
     backend selection explicit without introducing a plugin framework.
     """
@@ -33,6 +36,9 @@ class SecurityModelInferenceConfig:
     timeout_seconds: float = 30.0
     temperature: float = 0.0
     max_output_tokens: int = 128
+    local_model_path: Path | None = None
+    local_device: str = "auto"
+    local_torch_dtype: str = "auto"
 
 
 def create_model(config: SecurityModelInferenceConfig) -> SecurityModelInferenceInterface:
@@ -48,4 +54,20 @@ def create_model(config: SecurityModelInferenceConfig) -> SecurityModelInference
             temperature=config.temperature,
             max_output_tokens=config.max_output_tokens,
         )
-    raise ValueError("unsupported backend; choose 'mock' or 'openai-compatible'")
+    if config.backend == "local-transformers":
+        if config.local_model_path is None:
+            raise ValueError(
+                "local-transformers backend requires local_model_path "
+                "(set TINYSEC_LOCAL_MODEL_PATH)"
+            )
+        return LocalTransformersSecurityModelInference(
+            model_path=config.local_model_path,
+            model_name=config.model_name,
+            device=config.local_device,
+            torch_dtype=config.local_torch_dtype,
+            temperature=config.temperature,
+            max_output_tokens=config.max_output_tokens,
+        )
+    raise ValueError(
+        "unsupported backend; choose 'mock', 'openai-compatible', or 'local-transformers'"
+    )

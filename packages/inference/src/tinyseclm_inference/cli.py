@@ -8,6 +8,7 @@ JSON response. Environment handling stays at this application boundary.
 import asyncio
 import json
 import os
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -29,6 +30,16 @@ def analyze(
     backend: Annotated[str, typer.Option()] = "mock",
     model_name: Annotated[str, typer.Option()] = "mock-security-model",
     base_url: Annotated[str, typer.Option()] = "http://localhost:11434/v1",
+    local_model_path: Annotated[
+        Path | None,
+        typer.Option(help="Local Hugging Face checkpoint directory for local-transformers."),
+    ] = None,
+    local_device: Annotated[
+        str, typer.Option(help="Torch device: auto, mps, cuda, or cpu.")
+    ] = "auto",
+    local_torch_dtype: Annotated[
+        str, typer.Option(help="Transformers dtype, for example auto, float16, or bfloat16.")
+    ] = "auto",
 ) -> None:
     """Analyze one sender message and print the canonical response."""
     model = create_model(
@@ -37,6 +48,9 @@ def analyze(
             model_name=model_name,
             base_url=base_url,
             api_key=os.getenv("TINYSEC_OPENAI_API_KEY") or None,
+            local_model_path=local_model_path,
+            local_device=local_device,
+            local_torch_dtype=local_torch_dtype,
         )
     )
     response = asyncio.run(

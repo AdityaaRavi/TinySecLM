@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from tinyseclm_api.dependencies import get_model, get_settings
 from tinyseclm_api.settings import TinySecApiSettings
-from tinyseclm_core.errors import ModelOutputError
+from tinyseclm_core.errors import ModelInferenceRuntimeError, ModelOutputError
 from tinyseclm_core.schemas import SecurityAnalysisRequest, SecurityAnalysisResponse
 from tinyseclm_inference.protocol import SecurityModelInferenceInterface
 
@@ -55,7 +55,7 @@ async def analyze(
     except TimeoutError as exc:
         _log_event("analysis_failed", request_id=request_id, error_category="timeout")
         raise HTTPException(status_code=504, detail="model analysis timed out") from exc
-    except (httpx.HTTPError, ModelOutputError, ValueError) as exc:
+    except (httpx.HTTPError, ModelInferenceRuntimeError, ModelOutputError, ValueError) as exc:
         _log_event("analysis_failed", request_id=request_id, error_category=type(exc).__name__)
         raise HTTPException(
             status_code=502, detail="model backend returned an invalid response"
