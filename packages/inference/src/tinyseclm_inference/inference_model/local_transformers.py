@@ -10,6 +10,7 @@ offline tests do not need the optional, heavyweight runtime dependencies.
 import asyncio
 import threading
 import time
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -133,11 +134,8 @@ class LocalTransformersSecurityModelInference:
             if self._model is not None and self._tokenizer is not None and self._device is not None:
                 return self._tokenizer, self._model, self._device
             try:
-                import torch
-                from transformers import (
-                    AutoModelForCausalLM,
-                    AutoTokenizer,
-                )
+                torch: Any = import_module("torch")
+                transformers: Any = import_module("transformers")
             except ImportError as exc:
                 raise ModelInferenceRuntimeError(
                     "local Transformers inference requires the optional dependencies. "
@@ -146,19 +144,19 @@ class LocalTransformersSecurityModelInference:
 
             device = self._resolve_device(torch)
             try:
-                tokenizer = AutoTokenizer.from_pretrained(
+                tokenizer = transformers.AutoTokenizer.from_pretrained(
                     self.model_path,
                     local_files_only=True,
                     trust_remote_code=False,
-                )  # type: ignore[no-untyped-call]
-                model = AutoModelForCausalLM.from_pretrained(
+                )
+                model = transformers.AutoModelForCausalLM.from_pretrained(
                     self.model_path,
                     local_files_only=True,
                     trust_remote_code=False,
                     torch_dtype=self.torch_dtype,
                 )
-                model.to(device)  # type: ignore[arg-type]
-                model.eval()  # type: ignore[no-untyped-call]
+                model.to(device)
+                model.eval()
             except OSError as exc:
                 raise ModelInferenceRuntimeError(
                     f"could not load local model from {self.model_path}; verify that the "
