@@ -5,7 +5,32 @@ This pack is needed because usable public data lacks modern email/BEC/chat, adve
 ## Strict JSON schema
 
 ```json
-{"records":[{"synthetic_source_record_id":"syn-v1-train-000001","messages":[{"role":"sender","text":"..."}],"label":"benign|phishing","scenario_category":"...","tactics":["..."],"evidence":[{"message_index":0,"quoted_text":"exact substring","tactic":"..."}],"difficulty":"easy|medium|hard","language":"en","generation_model":"...","generation_prompt_version":"synthetic-security-v1","random_seed":0,"generation_timestamp":"RFC3339 UTC","quality_review_status":"pending|approved|rejected","transformation_history":["generated"]}]}
+{
+  "records": [
+    {
+      "synthetic_source_record_id": "syn-v1-train-000001",
+      "messages": [{ "role": "sender", "text": "..." }],
+      "label": "benign|phishing",
+      "scenario_category": "...",
+      "tactics": ["..."],
+      "evidence": [
+        {
+          "message_index": 0,
+          "quoted_text": "exact substring",
+          "tactic": "..."
+        }
+      ],
+      "difficulty": "easy|medium|hard",
+      "language": "en",
+      "generation_model": "...",
+      "generation_prompt_version": "synthetic-security-v1",
+      "random_seed": 0,
+      "generation_timestamp": "RFC3339 UTC",
+      "quality_review_status": "pending|approved|rejected",
+      "transformation_history": ["generated"]
+    }
+  ]
+}
 ```
 
 Return exactly this object, never Markdown. Invent people and organizations; use `example.com`, `example.org`, `example.net`, or `.test` only. Never include real credentials, active links, private/copied text, or real brands. Evidence must be an exact substring. Reject uncertain labels. Store scenario-template, paraphrase-family and protected split identifiers in canonical open metadata; no such family, organization or campaign crosses splits.

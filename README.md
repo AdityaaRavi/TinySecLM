@@ -1,8 +1,8 @@
 # TinySecLM
 
-I am working on creating TinySecLM, a privacy-focused SLM that could run on-device on a smartphone and detect phishing and social engineering attacks over multi-turn conversations across email, SMS, etc. 
+I am working on creating TinySecLM, a privacy-focused SLM that could run on-device on a smartphone and detect phishing and social engineering attacks over multi-turn conversations across email, SMS, etc.
 
-To that end, I started with building the research infrastructure for building and evaluating such small language models. Now, to build an initial model, I am working on fine-tuning the `Qwen2.5-1.5B-Instruct` model. 
+To that end, I started with building the research infrastructure for building and evaluating such small language models. Now, to build an initial model, I am working on fine-tuning the `Qwen2.5-1.5B-Instruct` model.
 
 ## Current status
 

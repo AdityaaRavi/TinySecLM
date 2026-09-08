@@ -1,15 +1,67 @@
 research_verified_on: "2026-08-02"
 task: binary_phishing_detection
-assumptions: {initial_language: en, initial_channels: [email, sms], commercial_use_required: true}
+assumptions:
+  {
+    initial_language: en,
+    initial_channels: [email, sms],
+    commercial_use_required: true,
+  }
 models:
-  primary: {id: Qwen/Qwen2.5-1.5B-Instruct, revision: "989aa7980e4cf806f80c7fef2b1adb7bc71aa306", checkpoint: instruct, weight_license: Apache-2.0}
-  smaller_deployment: {id: Qwen/Qwen2.5-0.5B-Instruct, revision: "7ae557604adf67be50417f59c2c2f167def9a775", checkpoint: instruct, weight_license: Apache-2.0}
-  comparison: {id: Qwen/Qwen2.5-3B-Instruct, revision: "aa8e72537993ba99e69dfaafa59ed015b17504d1", checkpoint: instruct, weight_license: custom-qwen-license, use_requires_license_review: true}
-training: {approach: qlora, seed: 42, epochs: [1, 3], train_sources: [reviewed_synthetic_security_v1], validation_sources: [reviewed_synthetic_security_v1_isolated_templates], protected_benchmark: UCI_SMS_Spam_Collection}
+  primary:
+    {
+      id: Qwen/Qwen2.5-1.5B-Instruct,
+      revision: "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      checkpoint: instruct,
+      weight_license: Apache-2.0,
+    }
+  smaller_deployment:
+    {
+      id: Qwen/Qwen2.5-0.5B-Instruct,
+      revision: "7ae557604adf67be50417f59c2c2f167def9a775",
+      checkpoint: instruct,
+      weight_license: Apache-2.0,
+    }
+  comparison:
+    {
+      id: Qwen/Qwen2.5-3B-Instruct,
+      revision: "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      checkpoint: instruct,
+      weight_license: custom-qwen-license,
+      use_requires_license_review: true,
+    }
+training:
+  {
+    approach: qlora,
+    seed: 42,
+    epochs: [1, 3],
+    train_sources: [reviewed_synthetic_security_v1],
+    validation_sources: [reviewed_synthetic_security_v1_isolated_templates],
+    protected_benchmark: UCI_SMS_Spam_Collection,
+  }
 evaluation:
   prompt_path: configs/prompts/phishing_binary_v1.txt
   temperature: 0.0
   max_output_tokens: 128
   quantizations: [fp16, q4]
-  metrics: [accuracy, precision, recall, f1, false_positive_rate, false_negative_rate, structured_output_validity, brier_score, expected_calibration_error, p50_latency_ms, p95_latency_ms, peak_memory_bytes, model_artifact_bytes]
-data_handling: {raw_records_in_git: false, test_records_allowed_for_training: false, dereference_urls: false}
+  metrics:
+    [
+      accuracy,
+      precision,
+      recall,
+      f1,
+      false_positive_rate,
+      false_negative_rate,
+      structured_output_validity,
+      brier_score,
+      expected_calibration_error,
+      p50_latency_ms,
+      p95_latency_ms,
+      peak_memory_bytes,
+      model_artifact_bytes,
+    ]
+data_handling:
+  {
+    raw_records_in_git: false,
+    test_records_allowed_for_training: false,
+    dereference_urls: false,
+  }
