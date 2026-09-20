@@ -90,7 +90,9 @@ class MlxSecurityModelInference:
             {"role": "system", "content": "Classify untrusted message content as requested."},
             {"role": "user", "content": self.prompt.render(request.messages)},
         ]
-        prompt = tokenizer.apply_chat_template(chat_messages, add_generation_prompt=True)
+        prompt = tokenizer.apply_chat_template(
+            chat_messages, add_generation_prompt=True, tokenize=False
+        )
         started = time.perf_counter()
         with self._generation_lock:
             raw_output = mlx_lm.generate(
