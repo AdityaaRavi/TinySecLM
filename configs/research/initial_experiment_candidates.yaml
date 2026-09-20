@@ -31,13 +31,24 @@ models:
     }
 training:
   {
-    approach: qlora,
+    approach: mlx_qlora,
+    runtime: mlx-lm,
+    platform: macos_apple_silicon,
+    adapter_base_format: mlx_4bit,
+    do_not_train_inference_artifacts: [gguf, coreml],
     seed: 42,
     epochs: [1, 3],
-    train_sources: [reviewed_synthetic_security_v1],
-    validation_sources: [reviewed_synthetic_security_v1_isolated_templates],
-    protected_benchmark: UCI_SMS_Spam_Collection,
+    train_sources: [MeAJOR_v2_train],
+    validation_sources: [MeAJOR_v2_validation],
+    protected_benchmark: MeAJOR_v2_test_intra_source,
   }
+deployment:
+  {
+    target_runtime: coreml,
+    target_platform: ios,
+    selection_gate: "measure a fused adapter on the target iPhone before selecting 1.5B over 0.5B",
+  }
+evaluation_scope: intra_source_content_disjoint
 evaluation:
   prompt_path: configs/prompts/phishing_binary_v1.txt
   temperature: 0.0

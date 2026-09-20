@@ -2,6 +2,11 @@ backend: mock
 model_name: mock-security-model
 # For a direct Qwen checkpoint, use backend: local-transformers and set
 # TINYSEC_LOCAL_MODEL_PATH to the checkpoint directory outside this repository.
+# For Apple Silicon MLX inference, use backend: local-mlx, point
+# TINYSEC_LOCAL_MODEL_PATH at the converted 4-bit model, and optionally set
+# TINYSEC_MLX_ADAPTER_PATH to an adapter directory (never a .safetensors file).
+# Set TINYSEC_EXPERIMENTS_DIR to the external-drive evaluation directory so the
+# playground can list completed runs without reading predictions or messages.
 host: 127.0.0.1
 port: 8000
 cors_origins:

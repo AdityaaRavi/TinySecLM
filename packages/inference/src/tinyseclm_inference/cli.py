@@ -40,6 +40,10 @@ def analyze(
     local_torch_dtype: Annotated[
         str, typer.Option(help="Transformers dtype, for example auto, float16, or bfloat16.")
     ] = "auto",
+    mlx_adapter_path: Annotated[
+        Path | None,
+        typer.Option(help="MLX LoRA adapter directory for the local-mlx backend."),
+    ] = None,
 ) -> None:
     """Analyze one sender message and print the canonical response."""
     model = create_model(
@@ -51,6 +55,7 @@ def analyze(
             local_model_path=local_model_path,
             local_device=local_device,
             local_torch_dtype=local_torch_dtype,
+            mlx_adapter_path=mlx_adapter_path,
         )
     )
     response = asyncio.run(

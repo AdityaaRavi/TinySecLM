@@ -19,7 +19,8 @@ The research foundation is in place:
   accuracy, precision, recall, F1, false-positive/negative, validity, and
   latency metrics.
 - The API and reference playground work with deterministic mock,
-  OpenAI-compatible, and in-process local Transformers backends.
+  OpenAI-compatible, in-process local Transformers, and Apple Silicon MLX
+  backends, including a local LoRA adapter.
 
 ### Initial model baseline
 
@@ -63,6 +64,11 @@ The baseline dataset is MeAJOR v2.0.
 The reference playground calls the same versioned API used in experiments and
 shows the selected backend, model, latency, risk score, and parser warnings.
 These examples illustrate current model output, not a safety guarantee.
+
+Completed local evaluation runs are also shown in a comparison table. It reads
+only saved run metadata and aggregate metrics through the API, never message or
+prediction content. See the [running guide](docs/running.md#apple-silicon-mlx--lora-inference)
+for the MLX setup and external-drive artifact layout.
 
 <p align="center">
   <img src="docs/pics/begnin-sample.png" alt="Research client showing a likely benign Qwen assessment" width="45%">

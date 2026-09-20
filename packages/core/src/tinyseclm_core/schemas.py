@@ -196,3 +196,29 @@ class SecurityAnalysisResponse(StrictSchemaBase):
     assessment: SecurityAssessment
     request_id: str | None = None
     warnings: list[str] = Field(default_factory=list)
+
+
+class EvaluationExperimentMetrics(StrictSchemaBase):
+    """Comparable held-out classification and runtime metrics for one completed run."""
+
+    precision: float = Field(ge=0, le=1)
+    recall: float = Field(ge=0, le=1)
+    f1: float = Field(ge=0, le=1)
+    false_positive_rate: float = Field(ge=0, le=1)
+    valid_structured_output_rate: float = Field(ge=0, le=1)
+    average_latency_ms: float | None = Field(default=None, ge=0)
+    total_records: int = Field(ge=0)
+
+
+class EvaluationExperimentSummary(StrictSchemaBase):
+    """Non-sensitive inventory row for a completed, reproducible model evaluation."""
+
+    run_id: str = Field(min_length=1)
+    model_name: str = Field(min_length=1)
+    backend: str = Field(min_length=1)
+    adapter_label: str | None = None
+    dataset: str | None = None
+    dataset_version: str | None = None
+    dataset_split: str | None = None
+    completed_at: str | None = None
+    metrics: EvaluationExperimentMetrics

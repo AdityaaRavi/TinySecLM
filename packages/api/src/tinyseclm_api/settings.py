@@ -37,6 +37,8 @@ class TinySecApiSettings(BaseSettings):
     local_model_path: Path | None = None
     local_device: str = "auto"
     local_torch_dtype: str = "auto"
+    mlx_adapter_path: Path | None = None
+    experiments_dir: Path = Path("runs")
     request_timeout_seconds: float = Field(default=45.0, gt=0, le=600)
     log_message_content: bool = False
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]

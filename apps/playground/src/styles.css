@@ -53,12 +53,52 @@ h3 {
 .form-card,
 .assessment,
 .empty,
-.error {
+.error,
+.experiment-results {
   background: #fffef9;
   border: 1px solid #d7dbd2;
   border-radius: 18px;
   padding: 24px;
   box-shadow: 0 14px 40px rgb(39 57 46 / 7%);
+}
+.experiment-results {
+  margin-top: 28px;
+}
+.results-intro {
+  color: #58665d;
+  margin: 8px 0 20px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 940px;
+  font-size: 0.88rem;
+}
+th,
+td {
+  border-bottom: 1px solid #e3e5de;
+  padding: 12px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: #435147;
+  font-size: 0.77rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+th abbr {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+td small {
+  color: #68736b;
+  display: block;
+  margin-top: 4px;
 }
 label {
   display: block;

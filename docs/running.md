@@ -82,6 +82,61 @@ uv run tinysec-infer analyze \
   --text "Your account is locked. Verify your password now."
 ```
 
+## Apple Silicon MLX + LoRA inference
+
+The MLX backend loads the 4-bit converted model and an optional LoRA adapter in
+the same process. Keep this runtime environment, model weights, adapters, and
+evaluation artifacts on the external ML drive. The adapter value is the
+directory containing `adapter_config.json` and `adapters.safetensors`, not the
+weight file itself.
+
+First make the existing external MLX environment capable of running the
+TinySecLM packages:
+
+```bash
+UV_PROJECT_ENVIRONMENT=/Volumes/ml-datasets/tinyseclm/venvs/mlx-lora \
+uv sync --extra local-mlx
+```
+
+Start the API with the fine-tuned adapter:
+
+```bash
+TINYSEC_BACKEND=local-mlx \
+TINYSEC_MODEL_NAME=Qwen2.5-1.5B-Instruct-MeAJOR-LoRA-600 \
+TINYSEC_LOCAL_MODEL_PATH=/Volumes/ml-datasets/tinyseclm/models-mlx/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306-4bit \
+TINYSEC_MLX_ADAPTER_PATH=/Volumes/ml-datasets/tinyseclm/adapters/qwen2_5_1_5b_meajor_mlx_qlora_v1_retry \
+TINYSEC_EXPERIMENTS_DIR=/Volumes/ml-datasets/tinyseclm/evaluations \
+UV_PROJECT_ENVIRONMENT=/Volumes/ml-datasets/tinyseclm/venvs/mlx-lora \
+uv run tinysec-api
+```
+
+Omit `TINYSEC_MLX_ADAPTER_PATH` and use a distinct `TINYSEC_MODEL_NAME` to run
+the base 4-bit MLX model. The playground uses this API automatically; it does
+not need a separate model configuration.
+
+### Evaluate a configured model
+
+Run the base model and each selected adapter separately on the frozen
+validation split. The evaluator calls the active local API, so every runtime
+uses the same prompt and parser. It refuses the protected test split unless
+you supply its explicit override.
+
+```bash
+UV_PROJECT_ENVIRONMENT=/Volumes/ml-datasets/tinyseclm/venvs/mlx-lora \
+uv run tinysec-eval run-api \
+  --dataset /Volumes/ml-datasets/tinyseclm/processed/meajor-v2-content-hash-lora-v2/canonical.jsonl \
+  --split validation \
+  --run-id qwen2_5_1_5b_meajor_lora_600_validation_v1 \
+  --adapter-label "MeAJOR LoRA, 600 steps" \
+  --output-dir /Volumes/ml-datasets/tinyseclm/evaluations/qwen2_5_1_5b_meajor_lora_600_validation_v1
+```
+
+Each output directory contains `predictions.jsonl`, `errors.jsonl`,
+`errors.csv`, `run-metadata.json`, and `summary.json`. These are the durable,
+local record of a run. The API exposes only non-sensitive values from
+`summary.json` and `run-metadata.json` at `GET /v1/experiments`; the playground
+uses that endpoint for the comparison table.
+
 ## OpenAI-compatible inference
 
 An externally hosted or local OpenAI-compatible server may also be configured:

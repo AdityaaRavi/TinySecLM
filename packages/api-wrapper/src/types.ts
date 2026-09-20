@@ -97,3 +97,27 @@ export interface SecurityAnalysisResponse {
   request_id?: string | null;
   warnings: string[];
 }
+
+/** Metrics from one completed held-out run. All rates are between 0 and 1. */
+export interface EvaluationExperimentMetrics {
+  precision: number;
+  recall: number;
+  f1: number;
+  false_positive_rate: number;
+  valid_structured_output_rate: number;
+  average_latency_ms?: number | null;
+  total_records: number;
+}
+
+/** Non-sensitive row shown in the local model-evaluation inventory. */
+export interface EvaluationExperimentSummary {
+  run_id: string;
+  model_name: string;
+  backend: string;
+  adapter_label?: string | null;
+  dataset?: string | null;
+  dataset_version?: string | null;
+  dataset_split?: string | null;
+  completed_at?: string | null;
+  metrics: EvaluationExperimentMetrics;
+}

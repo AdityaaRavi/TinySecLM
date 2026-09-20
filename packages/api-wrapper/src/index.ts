@@ -9,6 +9,8 @@
 export { TinySecApiWrapper } from "./client.js";
 export type { TinySecApiWrapperOptions } from "./client.js";
 export type {
+  EvaluationExperimentMetrics,
+  EvaluationExperimentSummary,
   EvidenceSpan,
   InferenceModelMetadata,
   Message,

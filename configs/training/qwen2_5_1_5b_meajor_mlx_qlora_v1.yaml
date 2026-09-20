@@ -1,0 +1,46 @@
+# MLX LM configuration for the first Apple-Silicon adapter experiment.
+#
+# Preflight (do not skip):
+# - Convert the pinned Hugging Face checkpoint to the MLX 4-bit model path below.
+# - Create this data directory with train.jsonl and valid.jsonl only. MLX will
+#   treat a test.jsonl in this directory as protected evaluation data; it must
+#   never be included by --train.
+# - Freeze a manifest recording the MeAJOR source checksum, split assignment,
+#   prompt hash, and hard-negative sampling plan before running this config.
+# - Select prompt and hyperparameters on validation. Do not inspect or score
+#   the protected test partition until a checkpoint has been selected.
+#
+# MLX uses QLoRA when the model path is quantized. Do not point this at a GGUF
+# or Core ML deployment package: those are inference artifacts, not adapter
+# training bases.
+model: /Volumes/ml-datasets/tinyseclm/models-mlx/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Volumes/ml-datasets/tinyseclm/processed/meajor-v2-content-hash-lora-v2/mlx-lora-data
+seed: 42
+
+# Begin conservatively: this is a fixed-iteration pilot, not a production run.
+# Compare its selected checkpoint with the unchanged base model on validation.
+num_layers: 16
+batch_size: 1
+iters: 600
+val_batches: -1
+learning_rate: 1.0e-5
+steps_per_report: 10
+steps_per_eval: 50
+grad_accumulation_steps: 8
+grad_checkpoint: true
+max_seq_length: 1024
+
+# Keep all learned and checkpoint artifacts on the external model drive.
+adapter_path: /Volumes/ml-datasets/tinyseclm/adapters/qwen2_5_1_5b_meajor_mlx_qlora_v1
+save_every: 100
+test: false
+test_batches: -1
+
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.v_proj"]
+  rank: 8
+  scale: 16.0
+  dropout: 0.05

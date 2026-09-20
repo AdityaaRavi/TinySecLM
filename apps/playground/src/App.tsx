@@ -6,15 +6,17 @@
  * presentation to components, keeping prompts and model logic out of the UI.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   TinySecApiWrapper,
   type SecurityAnalysisResponse,
+  type EvaluationExperimentSummary,
 } from "@tinyseclm/api-wrapper";
 
 import { AnalysisForm } from "./components/AnalysisForm";
 import { AssessmentCard } from "./components/AssessmentCard";
+import { ExperimentResultsTable } from "./components/ExperimentResultsTable";
 
 export const EXAMPLES = [
   "Your bank account is locked. Send the verification code now.",
@@ -28,6 +30,23 @@ export function App() {
   const [result, setResult] = useState<SecurityAnalysisResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [experiments, setExperiments] = useState<EvaluationExperimentSummary[]>(
+    [],
+  );
+  const [experimentsError, setExperimentsError] = useState<string | null>(null);
+  const [experimentsLoading, setExperimentsLoading] = useState(true);
+
+  useEffect(() => {
+    void client
+      .listEvaluationExperiments()
+      .then(setExperiments)
+      .catch((reason: unknown) =>
+        setExperimentsError(
+          reason instanceof Error ? reason.message : "Could not load runs",
+        ),
+      )
+      .finally(() => setExperimentsLoading(false));
+  }, [client]);
 
   async function analyze() {
     if (!text.trim()) return;
@@ -70,6 +89,11 @@ export function App() {
           ) : null}
         </div>
       </section>
+      <ExperimentResultsTable
+        experiments={experiments}
+        loading={experimentsLoading}
+        error={experimentsError}
+      />
       <footer>Advisory only — independently verify sensitive requests.</footer>
     </main>
   );

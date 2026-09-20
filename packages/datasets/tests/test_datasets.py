@@ -62,6 +62,15 @@ def test_meajor_conversion_is_deterministic_and_preserves_provenance() -> None:
     assert "label" not in first.messages[0].text.casefold()
 
 
+def test_meajor_split_salt_is_deterministic_and_recorded() -> None:
+    fixture = json.loads(Path("data/examples/meajor_native_fixture.json").read_text())
+    first = MeajorV2DatasetAdapter(split_salt="meajor-first-lora-v1").convert_record(fixture)
+    second = MeajorV2DatasetAdapter(split_salt="meajor-first-lora-v1").convert_record(fixture)
+    assert first.split == second.split
+    assert first.metadata["split_protocol"] == "salted-normalized-content-sha256-v1"
+    assert first.metadata["split_salt_id"] == "meajor-first-lora-v1"
+
+
 def test_meajor_adapter_reads_parquet_and_reports_unknown_labels(tmp_path: Path) -> None:
     import pyarrow as pa
     import pyarrow.parquet as pq

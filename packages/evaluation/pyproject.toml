@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Inspect AI evaluation and TinySecLM metrics"
 requires-python = ">=3.11"
 dependencies = [
+  "httpx>=0.28,<1",
   "inspect-ai>=0.3.159,<0.4",
   "psutil>=7,<8",
   "scikit-learn>=1.6,<2",
@@ -19,4 +20,3 @@ tinysec-eval = "tinyseclm_eval.cli:app"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-

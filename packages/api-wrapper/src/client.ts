@@ -7,6 +7,7 @@
  */
 
 import type {
+  EvaluationExperimentSummary,
   SecurityAnalysisRequest,
   SecurityAnalysisResponse,
 } from "./types.js";
@@ -55,5 +56,17 @@ export class TinySecApiWrapper {
       throw new Error(`TinySecLM API returned ${response.status}: ${detail}`);
     }
     return (await response.json()) as SecurityAnalysisResponse;
+  }
+
+  /** List completed local evaluation runs without transferring predictions or messages. */
+  public async listEvaluationExperiments(): Promise<
+    EvaluationExperimentSummary[]
+  > {
+    const response = await this.#fetch(`${this.#baseUrl}/v1/experiments`);
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`TinySecLM API returned ${response.status}: ${detail}`);
+    }
+    return (await response.json()) as EvaluationExperimentSummary[];
   }
 }

@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from tinyseclm_api.routes.analyze import router as analyze_router
+from tinyseclm_api.routes.experiments import router as experiments_router
 from tinyseclm_api.routes.health import router as health_router
 from tinyseclm_api.settings import TinySecApiSettings
 from tinyseclm_core.versioning import API_SCHEMA_VERSION
@@ -37,6 +38,7 @@ def create_app(
             local_model_path=active_settings.local_model_path,
             local_device=active_settings.local_device,
             local_torch_dtype=active_settings.local_torch_dtype,
+            mlx_adapter_path=active_settings.mlx_adapter_path,
         )
     )
     application = FastAPI(
@@ -55,6 +57,7 @@ def create_app(
     )
     application.include_router(health_router)
     application.include_router(analyze_router)
+    application.include_router(experiments_router)
     return application
 
 

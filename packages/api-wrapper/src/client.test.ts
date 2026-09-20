@@ -38,4 +38,13 @@ describe("TinySecApiWrapper", () => {
       expect.objectContaining({ method: "POST" }),
     );
   });
+
+  it("reads the completed experiment inventory", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
+    const client = new TinySecApiWrapper({ fetch: fetchMock });
+    await expect(client.listEvaluationExperiments()).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledWith("/v1/experiments");
+  });
 });

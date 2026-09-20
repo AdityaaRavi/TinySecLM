@@ -5,10 +5,12 @@ counts, structured-output validity, and the contents of manual error-analysis
 artifacts without invoking a network model.
 """
 
+import json
 from pathlib import Path
 
 from tinyseclm_core.schemas import Message
 from tinyseclm_eval.aggregate import aggregate_predictions, error_records
+from tinyseclm_eval.experiments import list_completed_evaluation_experiments
 from tinyseclm_eval.prompt import load_prompt
 
 
@@ -33,3 +35,26 @@ def test_aggregate_known_predictions() -> None:
         "false_positive",
         "malformed",
     }
+
+
+def test_experiment_inventory_reads_only_completed_results(tmp_path: Path) -> None:
+    run_directory = tmp_path / "run"
+    run_directory.mkdir()
+    (run_directory / "run-metadata.json").write_text(
+        json.dumps({"run_id": "run", "model": "Qwen", "backend": "local-mlx"})
+    )
+    (run_directory / "summary.json").write_text(
+        json.dumps(
+            {
+                "precision": 0.7,
+                "recall": 0.8,
+                "f1": 0.75,
+                "false_positive_rate": 0.2,
+                "valid_structured_output_rate": 1.0,
+                "total_records": 8,
+            }
+        )
+    )
+    experiments = list_completed_evaluation_experiments(tmp_path)
+    assert len(experiments) == 1
+    assert experiments[0].metrics.f1 == 0.75

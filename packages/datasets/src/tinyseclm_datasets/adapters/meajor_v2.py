@@ -21,6 +21,8 @@ from tinyseclm_datasets.base import DatasetAdapterMetadata, DatasetConversionRep
 _NAMESPACE = uuid.UUID("a3a9d7f7-1464-4e75-8f6d-a1e75ac9e396")
 _DEFAULT_SOURCE = Path("data/raw/meajor_cleaned_preprocessed.parquet.gzip")
 _ENVIRONMENT_SOURCE_PATH = "TINYSEC_MEAJOR_SOURCE_PATH"
+_ENVIRONMENT_SPLIT_SALT = "TINYSEC_MEAJOR_SPLIT_SALT"
+_DEFAULT_SPLIT_SALT = "meajor-v2-content-hash-v1"
 _SOURCE_URL = "https://doi.org/10.5281/zenodo.18471483"
 _SOURCE_VERSION = "2.0"
 _SOURCE_SHA256 = "5a9de6c207634f068928ed0cc68d78ee2fd594ed9a587daf4048974c95715c1a"
@@ -49,9 +51,13 @@ class MeajorV2DatasetAdapter:
         1.0: SecurityLabel.PHISHING,
     }
 
-    def __init__(self, source: Path | None = None) -> None:
+    def __init__(self, source: Path | None = None, split_salt: str | None = None) -> None:
         configured_source = os.environ.get(_ENVIRONMENT_SOURCE_PATH)
+        configured_split_salt = os.environ.get(_ENVIRONMENT_SPLIT_SALT)
         self.source = source or (Path(configured_source) if configured_source else _DEFAULT_SOURCE)
+        self.split_salt = split_salt or configured_split_salt or _DEFAULT_SPLIT_SALT
+        if not self.split_salt.strip():
+            raise ValueError("MeAJOR split salt must not be empty")
 
     def load_native(self) -> Iterable[Mapping[str, Any]]:
         """Yield native rows from local Parquet while retaining their source row numbers."""
@@ -100,7 +106,7 @@ class MeajorV2DatasetAdapter:
                 transformations=[
                     "rendered anonymized native email fields into one message",
                     "mapped documented binary label",
-                    "assigned split from normalized content SHA-256 (80/10/10)",
+                    "assigned split from salted normalized content SHA-256 (80/10/10)",
                 ],
                 attribution=(
                     "Cardoso, Vitorino, Mendes, Maia, and Praça, MeAJOR v2.0 (2026), CC-BY-4.0."
@@ -109,6 +115,8 @@ class MeajorV2DatasetAdapter:
             ),
             metadata={
                 "content_sha256": content_hash,
+                "split_protocol": "salted-normalized-content-sha256-v1",
+                "split_salt_id": self.split_salt,
                 "native_source": source,
                 "native_language": language,
                 "source_file_sha256": _SOURCE_SHA256,
@@ -176,9 +184,9 @@ class MeajorV2DatasetAdapter:
         normalized = re.sub(r"\s+", " ", text.strip().casefold())
         return hashlib.sha256(normalized.encode()).hexdigest()
 
-    @staticmethod
-    def _split_for_content_hash(content_hash: str) -> DatasetSplit:
-        bucket = int(content_hash[:8], 16) % 100
+    def _split_for_content_hash(self, content_hash: str) -> DatasetSplit:
+        salted_hash = hashlib.sha256(f"{self.split_salt}\0{content_hash}".encode()).hexdigest()
+        bucket = int(salted_hash[:8], 16) % 100
         if bucket < 80:
             return DatasetSplit.TRAIN
         if bucket < 90:

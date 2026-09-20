@@ -13,6 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 local-transformers = ["tinyseclm-inference[local-transformers]"]
+local-mlx = ["tinyseclm-inference[mlx]"]
 
 [dependency-groups]
 dev = [

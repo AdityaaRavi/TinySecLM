@@ -5,6 +5,8 @@ and verify health, analysis, validation, and configurable local CORS behavior
 without opening a network port or contacting an external model.
 """
 
+import json
+
 import httpx
 import pytest
 
@@ -70,3 +72,44 @@ async def test_analyze(app) -> None:  # type: ignore[no-untyped-def]
     payload = response.json()
     assert payload["assessment"]["label"] == "phishing"
     assert payload["assessment"]["model_metadata"]["backend"] == "mock"
+
+
+@pytest.mark.asyncio
+async def test_experiments_lists_completed_metric_summaries(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    run_directory = tmp_path / "qwen-base-validation"
+    run_directory.mkdir()
+    (run_directory / "run-metadata.json").write_text(
+        json.dumps(
+            {
+                "run_id": "qwen-base-validation",
+                "backend": "local-mlx",
+                "model": "Qwen2.5-1.5B-Instruct",
+                "dataset": "MeAJOR",
+                "dataset_version": "2.0",
+                "dataset_split": "validation",
+            }
+        )
+    )
+    (run_directory / "summary.json").write_text(
+        json.dumps(
+            {
+                "generated_at": "2026-09-20T00:00:00+00:00",
+                "precision": 0.8,
+                "recall": 0.9,
+                "f1": 0.85,
+                "false_positive_rate": 0.1,
+                "valid_structured_output_rate": 1.0,
+                "average_latency_ms": 120.0,
+                "total_records": 50,
+            }
+        )
+    )
+    application = create_app(
+        TinySecApiSettings(experiments_dir=tmp_path), DeterministicMockSecurityModelInference()
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(application), base_url="http://test"
+    ) as client:
+        response = await client.get("/v1/experiments")
+    assert response.status_code == 200
+    assert response.json()[0]["metrics"]["f1"] == 0.85

@@ -12,6 +12,7 @@ from pathlib import Path
 from tinyseclm_inference.inference_model import (
     DeterministicMockSecurityModelInference,
     LocalTransformersSecurityModelInference,
+    MlxSecurityModelInference,
     OpenAICompatibleChatCompletionsInference,
 )
 from tinyseclm_inference.protocol import SecurityModelInferenceInterface
@@ -39,6 +40,7 @@ class SecurityModelInferenceConfig:
     local_model_path: Path | None = None
     local_device: str = "auto"
     local_torch_dtype: str = "auto"
+    mlx_adapter_path: Path | None = None
 
 
 def create_model(config: SecurityModelInferenceConfig) -> SecurityModelInferenceInterface:
@@ -68,6 +70,19 @@ def create_model(config: SecurityModelInferenceConfig) -> SecurityModelInference
             temperature=config.temperature,
             max_output_tokens=config.max_output_tokens,
         )
+    if config.backend == "local-mlx":
+        if config.local_model_path is None:
+            raise ValueError(
+                "local-mlx backend requires local_model_path (set TINYSEC_LOCAL_MODEL_PATH)"
+            )
+        return MlxSecurityModelInference(
+            model_path=config.local_model_path,
+            adapter_path=config.mlx_adapter_path,
+            model_name=config.model_name,
+            temperature=config.temperature,
+            max_output_tokens=config.max_output_tokens,
+        )
     raise ValueError(
-        "unsupported backend; choose 'mock', 'openai-compatible', or 'local-transformers'"
+        "unsupported backend; choose 'mock', 'openai-compatible', 'local-transformers', or "
+        "'local-mlx'"
     )
