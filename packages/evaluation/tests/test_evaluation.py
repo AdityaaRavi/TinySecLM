@@ -9,7 +9,9 @@ import json
 from pathlib import Path
 
 from tinyseclm_core.schemas import Message
+from tinyseclm_datasets.adapters.fixture_dataset import FixtureDatasetAdapter
 from tinyseclm_eval.aggregate import aggregate_predictions, error_records
+from tinyseclm_eval.api_runner import select_evaluation_examples
 from tinyseclm_eval.experiments import list_completed_evaluation_experiments
 from tinyseclm_eval.prompt import load_prompt
 
@@ -58,3 +60,12 @@ def test_experiment_inventory_reads_only_completed_results(tmp_path: Path) -> No
     experiments = list_completed_evaluation_experiments(tmp_path)
     assert len(experiments) == 1
     assert experiments[0].metrics.f1 == 0.75
+
+
+def test_quick_evaluation_selection_is_balanced_and_deterministic() -> None:
+    examples = FixtureDatasetAdapter().convert().records
+    first = select_evaluation_examples(examples, examples_per_label=2, sample_seed="quick-v1")
+    second = select_evaluation_examples(examples, examples_per_label=2, sample_seed="quick-v1")
+    assert [example.example_id for example in first] == [example.example_id for example in second]
+    assert [example.label.value for example in first].count("benign") == 2
+    assert [example.label.value for example in first].count("phishing") == 2

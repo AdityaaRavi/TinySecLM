@@ -8,6 +8,7 @@ playground's experiment inventory.
 """
 
 import asyncio
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,7 @@ from typing import Any
 
 import httpx
 
+from tinyseclm_core.schemas import CanonicalSecurityExample
 from tinyseclm_datasets.io import read_jsonl
 from tinyseclm_eval.aggregate import aggregate_predictions, write_error_artifacts
 from tinyseclm_eval.metadata import collect_run_metadata
@@ -33,6 +35,37 @@ class TinySecApiEvaluationConfig:
     run_id: str
     adapter_label: str | None = None
     allow_protected_test: bool = False
+    examples_per_label: int | None = None
+    sample_seed: str | None = None
+
+
+def select_evaluation_examples(
+    examples: list[CanonicalSecurityExample],
+    *,
+    examples_per_label: int | None,
+    sample_seed: str | None,
+) -> list[CanonicalSecurityExample]:
+    """Optionally select a deterministic balanced subset for quick comparisons."""
+    if examples_per_label is None:
+        return examples
+    if examples_per_label <= 0:
+        raise ValueError("examples_per_label must be greater than zero")
+    if not sample_seed:
+        raise ValueError("examples_per_label requires a non-empty sample_seed")
+    selected: list[CanonicalSecurityExample] = []
+    for label in ("benign", "phishing"):
+        matching = [example for example in examples if example.label.value == label]
+        if len(matching) < examples_per_label:
+            raise ValueError(f"only {len(matching)} {label} records available for requested sample")
+        selected.extend(
+            sorted(
+                matching,
+                key=lambda example: hashlib.sha256(
+                    f"{sample_seed}\0{example.example_id}".encode()
+                ).hexdigest(),
+            )[:examples_per_label]
+        )
+    return sorted(selected, key=lambda example: example.example_id)
 
 
 async def run_tinysec_api_evaluation(config: TinySecApiEvaluationConfig) -> dict[str, Any]:
@@ -46,13 +79,18 @@ async def run_tinysec_api_evaluation(config: TinySecApiEvaluationConfig) -> dict
         raise ValueError("refusing protected test evaluation without --allow-protected-test")
     if config.output_dir.exists() and any(config.output_dir.iterdir()):
         raise ValueError(f"output directory is not empty: {config.output_dir}")
-    examples = [
+    split_examples = [
         example
         for example in read_jsonl(config.dataset_path)
         if example.split.value == config.split
     ]
-    if not examples:
+    if not split_examples:
         raise ValueError(f"no records for split {config.split!r} in {config.dataset_path}")
+    examples = select_evaluation_examples(
+        split_examples,
+        examples_per_label=config.examples_per_label,
+        sample_seed=config.sample_seed,
+    )
 
     config.output_dir.mkdir(parents=True, exist_ok=True)
     api_base_url = config.api_base_url.rstrip("/")
@@ -72,6 +110,15 @@ async def run_tinysec_api_evaluation(config: TinySecApiEvaluationConfig) -> dict
             "dataset_version": examples[0].provenance.source_version,
             "api_base_url": api_base_url,
             "adapter_label": config.adapter_label,
+            "selection": (
+                {
+                    "examples_per_label": config.examples_per_label,
+                    "sample_seed": config.sample_seed,
+                    "total_examples": len(examples),
+                }
+                if config.examples_per_label is not None
+                else {"method": "all records", "total_examples": len(examples)}
+            ),
         }
         predictions: list[dict[str, Any]] = []
         with predictions_path.open("w", encoding="utf-8") as handle:

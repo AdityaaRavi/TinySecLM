@@ -58,6 +58,14 @@ def run_api(
     allow_protected_test: Annotated[
         bool, typer.Option(help="Required before reading the protected test split.")
     ] = False,
+    examples_per_label: Annotated[
+        int | None,
+        typer.Option(help="Optional deterministic balanced sample size for each label."),
+    ] = None,
+    sample_seed: Annotated[
+        str | None,
+        typer.Option(help="Required fixed seed when selecting a balanced sample."),
+    ] = None,
 ) -> None:
     """Evaluate the active API model and write predictions, errors, and metrics."""
     summary = run_tinysec_api_evaluation_synchronously(
@@ -69,6 +77,8 @@ def run_api(
             run_id=run_id,
             adapter_label=adapter_label,
             allow_protected_test=allow_protected_test,
+            examples_per_label=examples_per_label,
+            sample_seed=sample_seed,
         )
     )
     typer.echo(
