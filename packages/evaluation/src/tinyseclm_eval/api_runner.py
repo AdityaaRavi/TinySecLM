@@ -56,6 +56,7 @@ async def run_tinysec_api_evaluation(config: TinySecApiEvaluationConfig) -> dict
 
     config.output_dir.mkdir(parents=True, exist_ok=True)
     api_base_url = config.api_base_url.rstrip("/")
+    predictions_path = config.output_dir / "predictions.jsonl"
     async with httpx.AsyncClient(base_url=api_base_url, timeout=600.0) as client:
         health = await client.get("/health")
         health.raise_for_status()
@@ -73,42 +74,40 @@ async def run_tinysec_api_evaluation(config: TinySecApiEvaluationConfig) -> dict
             "adapter_label": config.adapter_label,
         }
         predictions: list[dict[str, Any]] = []
-        for example in examples:
-            try:
-                response = await client.post(
-                    "/v1/analyze",
-                    json={"messages": [message.model_dump() for message in example.messages]},
-                )
-                response.raise_for_status()
-                payload = response.json()
-                assessment = payload["assessment"]
-                model_metadata = assessment.get("model_metadata") or {}
-                prediction: dict[str, Any] = {
-                    "example_id": example.example_id,
-                    "label": example.label.value,
-                    "prediction": assessment["label"],
-                    "parse_valid": True,
-                    "risk_score": assessment["risk_score"],
-                    "raw_output": model_metadata.get("raw_output"),
-                    "latency_ms": model_metadata.get("latency_ms"),
-                }
-            except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
-                prediction = {
-                    "example_id": example.example_id,
-                    "label": example.label.value,
-                    "prediction": None,
-                    "parse_valid": False,
-                    "raw_output": None,
-                    "failure": str(exc),
-                }
-            if not predictions:
-                prediction["run_metadata"] = run_metadata
-            predictions.append(prediction)
-
-    predictions_path = config.output_dir / "predictions.jsonl"
-    with predictions_path.open("w", encoding="utf-8") as handle:
-        for prediction in predictions:
-            handle.write(json.dumps(prediction, sort_keys=True) + "\n")
+        with predictions_path.open("w", encoding="utf-8") as handle:
+            for example in examples:
+                try:
+                    response = await client.post(
+                        "/v1/analyze",
+                        json={"messages": [message.model_dump() for message in example.messages]},
+                    )
+                    response.raise_for_status()
+                    payload = response.json()
+                    assessment = payload["assessment"]
+                    model_metadata = assessment.get("model_metadata") or {}
+                    prediction: dict[str, Any] = {
+                        "example_id": example.example_id,
+                        "label": example.label.value,
+                        "prediction": assessment["label"],
+                        "parse_valid": True,
+                        "risk_score": assessment["risk_score"],
+                        "raw_output": model_metadata.get("raw_output"),
+                        "latency_ms": model_metadata.get("latency_ms"),
+                    }
+                except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+                    prediction = {
+                        "example_id": example.example_id,
+                        "label": example.label.value,
+                        "prediction": None,
+                        "parse_valid": False,
+                        "raw_output": None,
+                        "failure": str(exc),
+                    }
+                if not predictions:
+                    prediction["run_metadata"] = run_metadata
+                predictions.append(prediction)
+                handle.write(json.dumps(prediction, sort_keys=True) + "\n")
+                handle.flush()
     summary = aggregate_predictions(predictions)
     summary_path = config.output_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
