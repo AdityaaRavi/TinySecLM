@@ -22,36 +22,44 @@ The research foundation is in place:
   OpenAI-compatible, in-process local Transformers, and Apple Silicon MLX
   backends, including a local LoRA adapter.
 
-### Initial model baseline
+### First held-out comparison: base model and LoRA adapter
 
 The initial model is `Qwen2.5-1.5B-Instruct`.
 
 > Qwen et al. (2025). _Qwen2.5 Technical Report_. arXiv:2412.15115.
 > https://doi.org/10.48550/arXiv.2412.15115
 
-An initial zero-shot run used this checkpoint through the local Transformers
-backend on Apple Silicon MPS. No model weights were changed and no message
-content was sent to a hosted service.
+Both runs used the same predeclared, deterministic, balanced 100-example sample
+(50 benign and 50 phishing) from the held-out MeAJOR v2.0 test partition. They
+used the `phishing_binary_v1` prompt, deterministic decoding (`temperature=0`),
+and at most 128 generated tokens. Inference ran locally through MLX with the
+same Q4 base checkpoint on Apple Silicon; no message content was sent to a
+hosted service.
 
-The evaluation used a predeclared, deterministic, balanced 100-example sample
-(50 benign and 50 phishing) from the held-out partition of MeAJOR v2.0. It used
-the `phishing_binary_v1` prompt, deterministic decoding (`temperature=0`), and
-at most 128 generated tokens.
+| Metric | Base Qwen2.5-1.5B | LoRA, 600 iterations |
+| --- | ---: | ---: |
+| Accuracy | 61.6% (61/99 parsed) | 77.0% (77/100) |
+| Phishing precision | 59.3% | 77.6% |
+| Phishing recall | 71.4% | 76.0% |
+| Phishing F1 | 0.648 | 0.768 |
+| False positives / false negatives | 24 / 14 | 11 / 12 |
+| Benign-mail false-positive rate | 48.0% | 22.0% |
+| Valid structured-output rate | 99.0% | 100.0% |
+| Mean latency | 3.57 seconds per email | 3.32 seconds per email |
 
-| Metric                            |                 Result |
-| --------------------------------- | ---------------------: |
-| Accuracy                          |         57.0% (57/100) |
-| Phishing precision / recall / F1  |  53.8% / 100.0% / 0.70 |
-| False positives / false negatives |                 43 / 0 |
-| Valid structured-output rate      |                 100.0% |
-| Mean latency                      | 6.35 seconds per email |
+The adapter is an initial QLoRA-style MLX run: rank 8, scale 16, dropout 0.05,
+trained for 600 iterations. Adapters were added to the query (`q_proj`) and
+value (`v_proj`) projections in the self-attention blocks of the final 16
+transformer layers. This is a deliberately small, focused adaptation: it lets
+the model adjust what information it attends to and what it carries forward,
+without retraining the full 1.5B-parameter model.
 
-The model caught all phishing examples in this small sample but produced an
-86% benign-mail false-positive rate; 91 responses required Markdown-fence
-recovery. This is a zero-shot reference point for SFT and error analysis, not a
-generalization claim or a deployment-quality result. Generated run artifacts
-remain outside version control and record the exact data, prompt, runtime, and
-decoding configuration.
+On this small fixed sample, the adapter reduced false positives from 24 to 11
+while also reducing false negatives from 14 to 12. It is an encouraging first
+result, not a generalization or deployment claim. Future choices must be made
+on validation data; the held-out test sample should be reserved for final
+confirmation. Generated run artifacts remain outside version control and record
+the exact data, prompt, runtime, and decoding configuration.
 
 The baseline dataset is MeAJOR v2.0.
 
@@ -144,22 +152,22 @@ evaluation, and development commands are in the [running guide](docs/running.md)
 The current model/dataset selection rationale and planned experiment design are
 in [model and dataset selection](docs/research/model_dataset_selection.md).
 
-## Research plan
+## What's next
 
-1. Validate the dataset conversion and run a full held-out evaluation with a
-   frozen protocol; add an independently sourced external test set before making
-   comparative claims.
-2. Establish non-generative and zero-shot reference baselines, then define
-   operating-point and calibration targets that reflect the cost of false
-   positives and false negatives.
-3. Fine-tune the selected compact model using train/validation data only, select
-   the approach before evaluating the protected test set, and perform tactic- and
-   source-level error analysis.
-4. Compare quantization, memory, latency, structured-output validity, and
-   quality before pursuing an optimized on-device runtime.
+1. Vary the LoRA configuration: compare adapted attention projections (query and
+   value only versus all attention projections) and layer ranges (last 4, 8, 16,
+   or all layers). Use validation data to identify the best model.
+2. Quantize that best model aggressively and measure how small it can become
+   while retaining useful phishing-detection performance.
+3. Move from model tuning to model compression: investigate what can be removed
+   to make the model smaller and faster without giving up too much performance.
+4. Try model distillation, using the best model as a teacher for a much smaller
+   student that can run comfortably on a phone.
+5. Explore on-device-only adapters: personalize a model for a specific user
+   without their data ever leaving their phone.
 
 Current constraints are intentional research limitations: no TinySecLM
-phishing-specific fine-tuned weights or calibrated threshold are included; the
-baseline is a small zero-shot sample; only binary JSON assessments are
-implemented; and local generation is single-process, serialized, and not yet
-optimized for batching or mobile deployment.
+phishing-specific fine-tuned weights or calibrated threshold are included in the
+repository; the first comparison is limited to a 100-example test sample; only
+binary JSON assessments are implemented; and local generation is single-process,
+serialized, and not yet optimized for batching or mobile deployment.
