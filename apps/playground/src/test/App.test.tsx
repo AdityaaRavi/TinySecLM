@@ -15,7 +15,13 @@ afterEach(() => vi.restoreAllMocks());
 describe("App", () => {
   it("analyzes through the API wrapper and shows a verdict", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation((request) => {
-      if (String(request).endsWith("/v1/experiments")) {
+      const url =
+        typeof request === "string"
+          ? request
+          : request instanceof URL
+            ? request.href
+            : request.url;
+      if (url.endsWith("/v1/experiments")) {
         return Promise.resolve(
           new Response(JSON.stringify([]), { status: 200 }),
         );
@@ -51,7 +57,13 @@ describe("App", () => {
 
   it("shows saved model metrics with hoverable metric explanations", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation((request) => {
-      if (String(request).endsWith("/v1/experiments")) {
+      const url =
+        typeof request === "string"
+          ? request
+          : request instanceof URL
+            ? request.href
+            : request.url;
+      if (url.endsWith("/v1/experiments")) {
         return Promise.resolve(
           new Response(
             JSON.stringify([

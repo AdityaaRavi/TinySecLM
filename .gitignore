@@ -24,3 +24,4 @@ data/processed/*
 runs/
 logs/
 *.eval
+.agents/skills/modal
