@@ -1,20 +1,20 @@
-# Model release plan
+# Model releases
 
-The [Sustainable Use License v1.0](../LICENSE) covers TinySecLM's own source and documentation. It is source available, with limits on commercial redistribution. It does not replace upstream licenses or grant rights to other people's messages. No TinySecLM weights are distributed here. This is a release checklist, not legal clearance.
+The [Sustainable Use License v1.0](../LICENSE) covers TinySecLM's own source and documentation. It is source available, with limits on commercial redistribution. It does not replace upstream licenses or grant rights to other people's messages. The [four v1.0.0 releases](../README.md#models-on-hugging-face) are hosted on Hugging Face. Each repository includes checksums, validation results and instructions for local inference.
 
-## Proposed artifacts
+## Model formats and terms
 
-| Family                                                                        | Upstream terms                          | Recommended packaging if cleared                                                                                                                                     |
-| ----------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Qwen2.5-1.5B-Instruct](../README.md#qwen-15b)                                | Apache-2.0                              | Publish the selected attention adapter separately from the NF4-derived Q6_K GGUF. Record exact base, tokenizer, merge and prompt. Use Apache-2.0 for these releases. |
-| [BERT-Mini](../README.md#bert-mini) and [BERT-Small](../README.md#bert-small) | Apache-2.0                              | Use Apache-2.0. Distinguish fine-tuned weights, research INT8 tensors and the Core ML conversion. Include vocabulary terms.                                          |
-| [MiniLM](../README.md#minilm)                                                 | MIT on the specific nreimers checkpoint | Retain MIT and the applicable original notices. Check tokenizer and vocabulary provenance separately.                                                                |
-| [Quick](../README.md#quick)                                                   | Trained from scratch                    | Select a separate weight license only after reviewing training rights and memorization risk.                                                                         |
-| [Qwen2.5-0.5B-Instruct](../README.md#qwen-05b)                                | Apache-2.0                              | Upstream Q4_0 evaluated locally only. No fine-tuned 0.5B artifact to distribute.                                                                                     |
+| Family                                                                        | Upstream terms                          | Release status and packaging                                                                                                                     |
+| ----------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Qwen2.5-1.5B-Instruct](../README.md#qwen-15b)                                | Apache-2.0                              | The LoRA adapter and the standalone Q6_K GGUF are available separately under Apache-2.0. The bundled prompt retains the Sustainable Use License. |
+| [BERT-Mini](../README.md#bert-mini) and [BERT-Small](../README.md#bert-small) | Apache-2.0                              | BERT-Small is available in FP32 and Core ML formats under Apache-2.0. BERT-Mini and the research INT8 tensors remain experimental.               |
+| [MiniLM](../README.md#minilm)                                                 | MIT on the specific nreimers checkpoint | Retain MIT and the applicable original notices. Check tokenizer and vocabulary provenance separately.                                            |
+| [Quick](../README.md#quick)                                                   | Trained from scratch                    | Select a separate weight license only after reviewing training rights and memorization risk.                                                     |
+| [Qwen2.5-0.5B-Instruct](../README.md#qwen-05b)                                | Apache-2.0                              | Upstream Q4_0 evaluated locally only. No fine-tuned 0.5B artifact to distribute.                                                                 |
 
 These are conservative choices. [Apache 2.0 section 4](https://www.apache.org/licenses/LICENSE-2.0#redistribution) requires a license copy, notices of changes and retention of applicable attribution and NOTICE material. It permits additional terms under conditions. [MIT](https://opensource.org/license/mit) requires preservation of the copyright and permission notice. Inspect the exact checkpoint files and upstream revisions before publishing. A model card tag alone is insufficient. Review runtime and conversion dependencies separately if bundling a client.
 
-## Distribution and checks
+## Checklist for future releases
 
 1. Start with private, versioned repositories on the [Hugging Face Hub](https://huggingface.co/docs/hub/models). Use a separate [model card](https://huggingface.co/docs/hub/model-cards) per artifact family. Include base revision, license files, SHA-256 checksums, preprocessing, splits, evaluation tables, failure cases, hardware and usage examples. Consider a [Zenodo](https://zenodo.org/) archive for a fixed research release with a DOI after clearance.
 2. Verify [MeAJOR](../README.md#meajor) and [Mishra–Soni](../README.md#mishra-soni) attribution, original content rights, changes and permitted use. Both records list CC BY 4.0. See the [attribution conditions](https://creativecommons.org/licenses/by/4.0/). Check teacher and dataset terms separately for distilled models. Keep evaluation-only sources out of training. Omit raw messages, participant exports, predictions with text, access tokens and training logs.

@@ -27,6 +27,17 @@ Q, K, V and O are the query, key, value and output projections in attention. The
 
 **Smaller models were fast but struggled with intent.** On the [context challenge](#context-challenge), Qwen got both sides of 28 out of 36 pairs right. [Quick](#quick) solved six, and the jointly trained [BERT-Small](#bert-small) in FP32 solved two. [Compare every student and training approach](#research-results).
 
+### Models on Hugging Face
+
+| Model                                                                                   | When to use it                                                              |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Qwen 1.5B · Q6_K GGUF](https://huggingface.co/adityaaravi/TinySecLM-Qwen-1.5B-Q6_K)    | Run the standalone model used for shared text on iPhone with llama.cpp.     |
+| [Qwen 1.5B · LoRA adapter](https://huggingface.co/adityaaravi/TinySecLM-Qwen-1.5B-LoRA) | Reproduce the fine-tuning results with the pinned Qwen base loaded in NF4.  |
+| [BERT-Small · FP32](https://huggingface.co/adityaaravi/TinySecLM-BERT-Small)            | Evaluate or fine-tune the joint email and SMS classifier with Transformers. |
+| [BERT-Small · Core ML](https://huggingface.co/adityaaravi/TinySecLM-BERT-Small-CoreML)  | Run the compact classifier used by the iOS SMS filter and share preview.    |
+
+Each model card includes a local inference example, validation results and limitations. Use the `v1.0.0` tag to reproduce this release.
+
 ### Mobile client
 
 The iOS beta runs locally and can give a second opinion on text shared from compatible apps. It can miss scams and flag legitimate messages.
@@ -118,7 +129,7 @@ Open the playground at the address printed by `make demo`. The [local setup guid
   <img src="docs/pics/phishing-sample.png" alt="Playground assessing a request for gift card codes" width="45%">
 </p>
 
-The [native iOS client](https://adityaaravi.com/TinySecLM/apps-ios-README.html) requires Xcode and separate local model artifacts. This repository includes the source, prompts, fixtures and experiment procedures. It does not distribute trained weights, private feedback or raw research corpora.
+The [native iOS client](https://adityaaravi.com/TinySecLM/apps-ios-README.html) requires Xcode and separate local model artifacts. Download the [GGUF and Core ML packages](#models-on-hugging-face) from Hugging Face. This repository contains source, prompts, fixtures and experiment procedures. Private feedback and raw research corpora stay out of Git.
 
 ## Repository map
 
@@ -143,7 +154,7 @@ Keep local models, raw data, processed splits and run outputs under Git-ignored 
 
 ## License
 
-Copyright © 2026 TinySecLM contributors. The project's own code and documentation are source available under the [Sustainable Use License v1.0](LICENSE). It permits personal, non-commercial and internal business use, and restricts redistribution to free, non-commercial distribution. See the full license for conditions and notices. Third-party models, data and dependencies retain their own terms. See the [model release plan](docs/model_release.md).
+Copyright © 2026 TinySecLM contributors. The project's own code and documentation are source available under the [Sustainable Use License v1.0](LICENSE). It permits personal, non-commercial and internal business use, and restricts redistribution to free, non-commercial distribution. See the full license for conditions and notices. The [published model weights](#models-on-hugging-face) use Apache 2.0. The bundled Qwen prompt retains the Sustainable Use License. Third-party models, data and dependencies retain their own terms. See the [model release notes](docs/model_release.md).
 
 ## Citations
 
