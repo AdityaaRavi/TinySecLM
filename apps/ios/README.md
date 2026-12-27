@@ -35,6 +35,10 @@ Use **Check with TinySecLM** in the Share Sheet actions or paste into Check. Cho
 
 For one-tap collection, enable **Settings → Save text when I rate**. It starts off. On the current result, turn off **Save text with this rating** before labeling anything sensitive. In **Notifications**, use **Training examples only** to inspect what will export. Change labels, clear a rating, forget the text or delete a review. Clearing a rating keeps any saved text for later review. Built-in Check samples, SMS alerts and unlabeled rows are excluded.
 
+The app encrypts each private review with CryptoKit AES-256-GCM, including saved text, your label, the prediction and other metadata. The UUID filename, file size and filesystem timestamps remain visible. Files use complete iOS Data Protection. The random Keychain key is available only when unlocked and stays on this device. With App Groups enabled, the app and Share extension use the same group for both files and key. Losing the key makes encrypted history unreadable.
+
+Open the updated app while unlocked to migrate existing history. The app replaces each valid JSON record atomically in place, keeping its original filename. If interrupted, reopen the app to resume. Once migration finishes, the reader rejects plaintext. Older builds cannot read encrypted history. Previously exported files remain unchanged.
+
 1. Tap **Settings → Prepare USB export**. This writes a complete plaintext snapshot to the app’s Documents folder, separate from private history. No server or account is involved.
 2. In Finder select the connected iPhone → Files → TinySecLM and drag `TinySecLM-feedback.jsonl` to a private, unsynced directory. Alternatively tap **AirDrop or share export** and choose your own Mac. Other share destinations may upload the file.
 3. Tap **Remove export file** after copying. Changing a qualifying review also clears the phone snapshot. Copies elsewhere remain unchanged. Review history and the snapshot are excluded from backups. Deleting the app can erase the only copy.

@@ -111,7 +111,7 @@ struct PhoneHome: View {
     Section("Research feedback") {
       Toggle("Save text when I rate", isOn: $saveRatedText)
       Text(
-        "Saves the current message on this iPhone when you label it. You can turn saving off on each result. Existing saved messages stay until you remove them."
+        "Private reviews are encrypted on this iPhone. Turn this on to save message text with your rating. You can opt out on each result. Turning it off keeps previously saved text."
       ).font(.footnote)
       Text(readyCount == 1 ? "1 rated message ready" : "\(readyCount) rated messages ready")
       Button("Prepare USB export") {
