@@ -169,7 +169,7 @@ TinySecLM contributors. [Hashed word logistic regression](apps/ios/train_fast.py
 
 #### Qwen 0.5B
 
-Qwen Team. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775), Apache-2.0. Proposed federated learning candidate only.
+Qwen Team. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775), Apache-2.0. The [stock Q4_0 baseline](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) failed the [SMS feasibility checks](docs/decisions.md#010--keep-quick-in-the-sms-filter-pending-a-trained-replacement). Fine-tuning and federated learning are still planned.
 
 ### Training and validation datasets
 
