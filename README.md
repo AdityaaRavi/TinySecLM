@@ -2,6 +2,8 @@
 
 How small can a phishing detector get before it loses the context that makes a message suspicious? TinySecLM studies that question across email, SMS and short conversations, then measures the trade-offs on an iPhone.
 
+[Explore the results and iPhone demo](https://adityaaravi.com/TinySecLM/)
+
 ## Summary
 
 ### Model results
@@ -100,7 +102,7 @@ These experiments use different splits and tasks. The frozen email comparison us
 
 ## Quick start
 
-For the illustrated research story, see the [site preview and publishing instructions](site/README.md).
+To run the research site locally, see the [preview and publishing instructions](site/README.md).
 
 The mock playground runs without model weights or a private dataset. With Git, curl, a POSIX shell and Node.js with Corepack installed, run from the repository root on macOS or Linux.
 
@@ -109,7 +111,7 @@ make bootstrap
 make demo
 ```
 
-Open [the playground](http://127.0.0.1:5173) or [the API docs](http://127.0.0.1:8000/docs). The default mock checks the workflow only. The examples below used local Transformers. Follow the [running guide](docs/running.md) for local inference, MLX adapters, hosted backends and evaluation. A hosted backend can send submitted content off the machine.
+Once the demo starts, open the playground at `http://127.0.0.1:5173` or the API docs at `http://127.0.0.1:8000/docs` on the same computer. The default mock checks the workflow only. The examples below used local Transformers. Follow the [running guide](docs/running.md) for local inference, MLX adapters, hosted backends and evaluation. A hosted backend can send submitted content off the machine.
 
 <p align="center">
   <img src="docs/pics/benign-sample.png" alt="Playground assessing an ordinary meeting update" width="45%">
