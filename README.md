@@ -2,7 +2,7 @@
 
 How small can a phishing detector get before it loses the context that makes a message suspicious? TinySecLM studies that question across email, SMS and short conversations, then measures the trade-offs on an iPhone.
 
-[Explore the results and iPhone demo](https://adityaaravi.com/TinySecLM/)
+[Project website](https://adityaaravi.com/TinySecLM/) · [Model results](https://adityaaravi.com/TinySecLM/#training) · [iPhone demo](https://adityaaravi.com/TinySecLM/#phone) · [Research roadmap](https://adityaaravi.com/TinySecLM/#next)
 
 ## Summary
 
@@ -23,7 +23,7 @@ Fine-tuning [Qwen2.5-1.5B-Instruct](#qwen-15b) increased accuracy from **65.30% 
 | Q8_0 GGUF                           |     96.06% |      0.9605 |     95.76% |               3.64% |
 | **iPhone · Q6_K GGUF**              | **95.12%** |  **0.9512** | **95.20%** |           **4.96%** |
 
-Q, K, V and O are the query, key, value and output projections in attention. The table uses the same validation IDs across runtimes. All outputs parsed, including 4,999 base responses that needed Markdown cleanup. The smallest model passing the [12-format compression study](docs/quantization.md#completed-quantization-results) was Q6_K. These are model-selection results. The [early MLX test](docs/research/qwen_baselines.md) used a separate 100-email sample. See the [frozen validation protocol](docs/modal_validation.md) for adapter settings and parser recovery.
+Q, K, V and O are the query, key, value and output projections in attention. The table uses the same validation IDs across runtimes. All outputs parsed, including 4,999 base responses that needed Markdown cleanup. The smallest model passing the [12-format compression study](https://adityaaravi.com/TinySecLM/docs-quantization.html#completed-quantization-results) was Q6_K. These are model-selection results. The [early MLX test](https://adityaaravi.com/TinySecLM/docs-research-qwen_baselines.html) used a separate 100-email sample. See the [frozen validation protocol](https://adityaaravi.com/TinySecLM/docs-modal_validation.html) for adapter settings and parser recovery.
 
 **Smaller models were fast but struggled with intent.** On the [context challenge](#context-challenge), Qwen got both sides of 28 out of 36 pairs right. [Quick](#quick) solved six, and the jointly trained [BERT-Small](#bert-small) in FP32 solved two. [Compare every student and training approach](#research-results).
 
@@ -31,7 +31,7 @@ Q, K, V and O are the query, key, value and output projections in attention. The
 
 The iOS beta runs locally and can give a second opinion on text shared from compatible apps. It can miss scams and flag legitimate messages.
 
-**iPhone demo** · [Build and walkthrough](apps/ios/README.md) · [Timing study](docs/decisions.md#share-sheet-timing)
+**[iPhone demo](https://adityaaravi.com/TinySecLM/#phone)** · [Build and walkthrough](https://adityaaravi.com/TinySecLM/apps-ios-README.html) · [Timing study](https://adityaaravi.com/TinySecLM/docs-decisions.html#share-sheet-timing)
 
 <!-- Add the unlisted YouTube walkthrough link to the iPhone demo line above. -->
 
@@ -45,9 +45,9 @@ _Simulator captures with synthetic text. The first screen shows a sample email o
 
 **Share for a second opinion.** Select text in an app that supports sharing and choose **Share → Check with TinySecLM**. This shortcut opens the main app and runs Qwen2.5-1.5B locally. Look in the actions beneath the app icons. The TinySecLM icon opens a separate BERT-Small preview. Sharing a link checks the URL string without fetching the page.
 
-**Screen incoming texts.** The experimental [IdentityLookup extension](apps/ios/Filter/FilterController.swift) runs the jointly fine-tuned BERT-Small on CPU for eligible messages from unknown senders. Quick remains a manual baseline. It always returns `.none`, leaves delivery unchanged and attempts a local warning without saving the body. iOS may suppress the alert. The extension cannot monitor iMessage, email or which messages you open. In an [isolated iPhone test](docs/decisions.md#sms-filter-timing), the first check took 126–231 ms. Live SMS timing and warning delivery remain unverified.
+**Screen incoming texts.** The experimental [IdentityLookup extension](apps/ios/Filter/FilterController.swift) runs the jointly fine-tuned BERT-Small on CPU for eligible messages from unknown senders. Quick remains a manual baseline. It always returns `.none`, leaves delivery unchanged and attempts a local warning without saving the body. iOS may suppress the alert. The extension cannot monitor iMessage, email or which messages you open. In an [isolated iPhone test](https://adityaaravi.com/TinySecLM/docs-decisions.html#sms-filter-timing), the first check took 126–231 ms. Live SMS timing and warning delivery remain unverified.
 
-**How long does it take?** On an iPhone 16, the median time from tapping the shortcut to seeing a Qwen result was **2.57 seconds** across six process cold starts with one short synthetic message. The app was closed before each run. The OS could still cache files. [Timing protocol and limitations](docs/decisions.md#share-sheet-timing)
+**How long does it take?** On an iPhone 16, the median time from tapping the shortcut to seeing a Qwen result was **2.57 seconds** across six process cold starts with one short synthetic message. The app was closed before each run. The OS could still cache files. [Timing protocol and limitations](https://adityaaravi.com/TinySecLM/docs-decisions.html#share-sheet-timing)
 
 ### Learning from real messages
 
@@ -58,7 +58,7 @@ _Simulator captures with synthetic text. The first screen shows a sample email o
 
 A reviewer can mark a message **Phishing** or **Benign**, regardless of what the model predicted. The client keeps the prediction and human judgment separately so we can study both missed scams and false alarms. Saving the message itself is optional and off by default.
 
-For this beta, I plan to **manually transfer** selected, rated examples from my phone by USB or AirDrop for the research study. The iOS client stores reviews locally and has no automatic upload or training job. A prepared export contains plaintext. I’ll review permissions, remove identifying details, check labels and eliminate duplicates and evaluation overlap before using examples for fine-tuning. Messages people choose to check are a biased sample, so they cannot establish the everyday rate of scams. [Feedback and transfer instructions](apps/ios/README.md#collecting-real-examples-offline)
+For this beta, I plan to **manually transfer** selected, rated examples from my phone by USB or AirDrop for the research study. The iOS client stores reviews locally and has no automatic upload or training job. A prepared export contains plaintext. I’ll review permissions, remove identifying details, check labels and eliminate duplicates and evaluation overlap before using examples for fine-tuning. Messages people choose to check are a biased sample, so they cannot establish the everyday rate of scams. [Feedback and transfer instructions](https://adityaaravi.com/TinySecLM/apps-ios-README.html#collecting-real-examples-offline)
 
 ## Research results
 
@@ -90,19 +90,19 @@ Joint training recovered email performance after sequential SMS adaptation. The 
 
 The external studies include [Nazario phishing](#nazario), [SpamAssassin hard ham](#spamassassin), [UCI SMS](#uci-sms), [NCSU](#ncsu), [SmishX](#smishx) and [LoveFraud02](#lovefraud). Some sources have only one class, so their flag rates cannot establish overall accuracy.
 
-| Question                              | What we observed                                                                                                                                                                                                                 | Study                                                                                                                               |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Does fine-tuning help?                | On 100 held-out emails, the initial MLX adapter reduced false alarms from 24 to 11 and misses from 14 to 12.                                                                                                                     | [Early baselines](docs/research/qwen_baselines.md)                                                                                  |
-| Which adapter should we compress?     | Attention LoRA across all 28 layers reached 96.08% accuracy and 0.9608 phishing F1 on 5,000 balanced MeAJOR validation emails.                                                                                                   | [Pilot](docs/modal_lora.md) · [Frozen comparison](docs/modal_validation.md)                                                         |
-| How small can Qwen go?                | Q6_K was the smallest of 12 formats meeting the quality budgets. At 1,213.8 MiB it reached 95.12% accuracy, 95.20% recall and 4.96% false positives on that validation set.                                                      | [Quantization](docs/quantization.md)                                                                                                |
-| Can a smaller student follow context? | A BERT-Mini distillation pilot solved zero complete pairs. Joint training on email and SMS favored BERT-Small over BERT-Mini and MiniLM on the selected F1 measure.                                                              | [Context challenge](docs/research/context_challenge.md) · [Scaling](docs/research/bert_scale.md) · [Joint study](docs/decisions.md) |
-| What happens on unfamiliar messages?  | On the [financial scam cohort](#finance) Qwen caught 238 of 247 scams and flagged 45 of 165 legitimate messages. BERT-Small INT8 caught 146 and flagged 25. Both missed three [university impersonation attempts](#puget-sound). | [Historical transfer](docs/research/historical.md) · [Scam transfer](docs/research/scam_transfer.md)                                |
+| Question                              | What we observed                                                                                                                                                                                                                 | Study                                                                                                                                                                                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Does fine-tuning help?                | On 100 held-out emails, the initial MLX adapter reduced false alarms from 24 to 11 and misses from 14 to 12.                                                                                                                     | [Early baselines](https://adityaaravi.com/TinySecLM/docs-research-qwen_baselines.html)                                                                                                                                                          |
+| Which adapter should we compress?     | Attention LoRA across all 28 layers reached 96.08% accuracy and 0.9608 phishing F1 on 5,000 balanced MeAJOR validation emails.                                                                                                   | [Pilot](docs/modal_lora.md) · [Frozen comparison](https://adityaaravi.com/TinySecLM/docs-modal_validation.html)                                                                                                                                 |
+| How small can Qwen go?                | Q6_K was the smallest of 12 formats meeting the quality budgets. At 1,213.8 MiB it reached 95.12% accuracy, 95.20% recall and 4.96% false positives on that validation set.                                                      | [Quantization](https://adityaaravi.com/TinySecLM/docs-quantization.html)                                                                                                                                                                        |
+| Can a smaller student follow context? | A BERT-Mini distillation pilot solved zero complete pairs. Joint training on email and SMS favored BERT-Small over BERT-Mini and MiniLM on the selected F1 measure.                                                              | [Context challenge](https://adityaaravi.com/TinySecLM/docs-research-context_challenge.html) · [Scaling](https://adityaaravi.com/TinySecLM/docs-research-bert_scale.html) · [Joint study](https://adityaaravi.com/TinySecLM/docs-decisions.html) |
+| What happens on unfamiliar messages?  | On the [financial scam cohort](#finance) Qwen caught 238 of 247 scams and flagged 45 of 165 legitimate messages. BERT-Small INT8 caught 146 and flagged 25. Both missed three [university impersonation attempts](#puget-sound). | [Historical transfer](https://adityaaravi.com/TinySecLM/docs-research-historical.html) · [Scam transfer](https://adityaaravi.com/TinySecLM/docs-research-scam_transfer.html)                                                                    |
 
-These experiments use different splits and tasks. The frozen email comparison uses one training seed. Accuracy on a balanced benchmark does not predict how often a warning will be correct in a personal inbox. See the [initial model and data selection memo](docs/research/model_dataset_selection.md) and [research decisions](docs/decisions.md) for dataset provenance, split rules, calibration and routing trade-offs.
+These experiments use different splits and tasks. The frozen email comparison uses one training seed. Accuracy on a balanced benchmark does not predict how often a warning will be correct in a personal inbox. See the [initial model and data selection memo](docs/research/model_dataset_selection.md) and [research decisions](https://adityaaravi.com/TinySecLM/docs-decisions.html) for dataset provenance, split rules, calibration and routing trade-offs.
 
 ## Quick start
 
-To run the research site locally, see the [preview and publishing instructions](site/README.md).
+Explore the [interactive results](https://adityaaravi.com/TinySecLM/#training) and [iPhone walkthrough](https://adityaaravi.com/TinySecLM/#phone) on the published site. No installation is required.
 
 The mock playground runs without model weights or a private dataset. With Git, curl, a POSIX shell and Node.js with Corepack installed, run from the repository root on macOS or Linux.
 
@@ -111,14 +111,14 @@ make bootstrap
 make demo
 ```
 
-Once the demo starts, open the playground at `http://127.0.0.1:5173` or the API docs at `http://127.0.0.1:8000/docs` on the same computer. The default mock checks the workflow only. The examples below used local Transformers. Follow the [running guide](docs/running.md) for local inference, MLX adapters, hosted backends and evaluation. A hosted backend can send submitted content off the machine.
+Open the playground at the address printed by `make demo`. The [local setup guide](docs/running.md#mock-backend-and-playground) lists the playground and API addresses. The default mock checks the workflow only. The examples below used local Transformers. Follow the [running guide](docs/running.md) for local inference, MLX adapters, hosted backends and evaluation. A hosted backend can send submitted content off the machine.
 
 <p align="center">
   <img src="docs/pics/benign-sample.png" alt="Playground assessing an ordinary meeting update" width="45%">
   <img src="docs/pics/phishing-sample.png" alt="Playground assessing a request for gift card codes" width="45%">
 </p>
 
-The [native iOS client](apps/ios/README.md) requires Xcode and separate local model artifacts. This repository includes the source, prompts, fixtures and experiment procedures. It does not distribute trained weights, private feedback or raw research corpora.
+The [native iOS client](https://adityaaravi.com/TinySecLM/apps-ios-README.html) requires Xcode and separate local model artifacts. This repository includes the source, prompts, fixtures and experiment procedures. It does not distribute trained weights, private feedback or raw research corpora.
 
 ## Repository map
 
@@ -136,10 +136,10 @@ Keep local models, raw data, processed splits and run outputs under Git-ignored 
 
 ## Research roadmap
 
-- **Multi-turn conversations.** A scam can unfold over several emails or texts. I want to compare the latest message alone with the conversation so far, measuring how early a model detects the risk and how often it flags an ordinary exchange. See the [first six synthetic conversation pairs](docs/research/context_challenge.md).
+- **Multi-turn conversations.** A scam can unfold over several emails or texts. I want to compare the latest message alone with the conversation so far, measuring how early a model detects the risk and how often it flags an ordinary exchange. See the [first six synthetic conversation pairs](https://adityaaravi.com/TinySecLM/docs-research-context_challenge.html).
 - **Generalization.** Test on independent campaigns and ordinary transactions. Measure false alarms and calibration before considering automatic escalation.
 - **Compression and personalization.** Compare new distillation targets, smaller encoders, quantization and per-user adapters. Measure peak memory, energy and latency on real devices.
-- **Federated learning.** I plan to test training across phones with at least a tiny classifier and [Qwen2.5-0.5B](#qwen-05b). The goal is to combine local model updates while keeping the underlying messages on each phone. This is a proposed study. The beta does not train on-device or send updates. [Study design and privacy risks](docs/research/federated_learning.md)
+- **Federated learning.** I plan to test training across phones with at least a tiny classifier and [Qwen2.5-0.5B](#qwen-05b). The goal is to combine local model updates while keeping the underlying messages on each phone. This is a proposed study. The beta does not train on-device or send updates. [Study design and privacy risks](https://adityaaravi.com/TinySecLM/docs-research-federated_learning.html)
 
 ## License
 
@@ -171,23 +171,23 @@ TinySecLM contributors. [Hashed word logistic regression](apps/ios/train_fast.py
 
 #### Qwen 0.5B
 
-Qwen Team. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775), Apache-2.0. The [stock Q4_0 baseline](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) failed the [SMS feasibility checks](docs/decisions.md#010--keep-quick-in-the-sms-filter-pending-a-trained-replacement). Fine-tuning and federated learning are still planned.
+Qwen Team. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775), Apache-2.0. The [stock Q4_0 baseline](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) failed the [SMS feasibility checks](https://adityaaravi.com/TinySecLM/docs-decisions.html#010--keep-quick-in-the-sms-filter-pending-a-trained-replacement). Fine-tuning and federated learning are still planned.
 
 ### Training and validation datasets
 
 #### MeAJOR
 
-Cardoso, F., Vitorino, J., Mendes, P., Maia, E. and Praça, I. [MeAJOR: Merged email Assets from Joint Open-source Repositories](https://doi.org/10.5281/zenodo.18471483). Zenodo, v2.0, 2026, CC BY 4.0. [Processing and splits](docs/modal_validation.md#data-and-interpretation).
+Cardoso, F., Vitorino, J., Mendes, P., Maia, E. and Praça, I. [MeAJOR: Merged email Assets from Joint Open-source Repositories](https://doi.org/10.5281/zenodo.18471483). Zenodo, v2.0, 2026, CC BY 4.0. [Processing and splits](https://adityaaravi.com/TinySecLM/docs-modal_validation.html#data-and-interpretation).
 
 #### Mishra-Soni
 
-Mishra, S. and Soni, D. [SMS Phishing Dataset for Machine Learning and Pattern Recognition](https://doi.org/10.17632/f45bkkt8pr.1). Mendeley Data, v1, 2022, CC BY 4.0. [Label mapping and exclusions](docs/research/bert_scale.md).
+Mishra, S. and Soni, D. [SMS Phishing Dataset for Machine Learning and Pattern Recognition](https://doi.org/10.17632/f45bkkt8pr.1). Mendeley Data, v1, 2022, CC BY 4.0. [Label mapping and exclusions](https://adityaaravi.com/TinySecLM/docs-research-bert_scale.html).
 
 ### Evaluation sources
 
 #### Context challenge
 
-TinySecLM contributors. [Context challenge v1](docs/research/context_challenge.md), 36 synthetic pairs drafted with GPT-6 Luna and edited for this project. Validation only.
+TinySecLM contributors. [Context challenge v1](https://adityaaravi.com/TinySecLM/docs-research-context_challenge.html), 36 synthetic pairs drafted with GPT-6 Luna and edited for this project. Validation only.
 
 #### Nazario
 
