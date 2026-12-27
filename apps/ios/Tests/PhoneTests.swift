@@ -49,6 +49,33 @@ final class PhoneTests: XCTestCase {
     inbox.handle(request, action: PhoneAlerts.correct)
     XCTAssertEqual(try ReviewFiles.all().first { $0.id == row.id }?.outcome, "True positive")
   }
+  func testEncryptedReviewMigration() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let row = PhoneReview(
+      source: "Check", text: "Synthetic migration example", model: "test",
+      revision: "v1", flagged: true, phishing: false)
+    let file = folder.appendingPathComponent(row.id.uuidString + ".json")
+    let original = try JSONEncoder().encode(row)
+    try original.write(to: file)
+    let migrated = try XCTUnwrap(ReviewFiles.load(from: folder).first)
+    XCTAssertEqual(migrated.text, row.text)
+    var sealed = try Data(contentsOf: file)
+    XCTAssertNil(sealed.range(of: Data("Synthetic migration example".utf8)))
+    XCTAssertNil(sealed.range(of: Data("phishing".utf8)))
+    let reopened = try XCTUnwrap(ReviewFiles.load(from: folder).first)
+    XCTAssertEqual(reopened.phishing, false)
+    XCTAssertEqual(reopened.text, row.text)
+    XCTAssertEqual(try ReviewFiles.export([reopened]), try ReviewFiles.export([row]))
+    sealed[sealed.count - 1] ^= 1
+    try sealed.write(to: file)
+    XCTAssertThrowsError(try ReviewFiles.load(from: folder))
+    XCTAssertEqual(try Data(contentsOf: file), sealed)
+    try original.write(to: file)
+    XCTAssertThrowsError(try ReviewFiles.load(from: folder))
+  }
+
   func testFeedback() throws {
     for predicted in [true, false] {
       for actual in [true, false] {
