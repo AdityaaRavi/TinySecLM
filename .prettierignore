@@ -6,3 +6,5 @@ pnpm-lock.yaml
 uv.lock
 data/processed
 .agents/skills/modal/
+
+artifacts/

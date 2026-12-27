@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TinySecLM — Specialized AI on a phone</title>
+    <meta
+      name="description"
+      content="Can a small model running entirely on a phone match the best models on one task? I started with phishing detection in email and text messages."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="#top" aria-label="TinySecLM home"
+        ><svg width="39" height="32" viewBox="0 0 39 32" aria-hidden="true">
+          <path fill="#f34323" d="M0 3h39v27H0z" />
+          <path
+            d="M0 3l19.5 15L39 3"
+            stroke="var(--paper)"
+            fill="none"
+            stroke-width="3"
+          /></svg
+        >TinySecLM</a
+      >
+      <nav>
+        <a href="#training">Results</a><a href="#context">Context</a
+        ><a href="#phone">On device</a><a href="#next">What's next</a>
+      </nav>
+      <a class="ref" href="https://github.com/AdityaaRavi/TinySecLM"
+        >GitHub ↗</a
+      >
+    </header>
+    <main id="top">
+      <section class="wrap intro">
+        <div>
+          <p class="tag"><b></b> TinySecLM / Phishing detection</p>
+          <h1>Specialized AI<br />on a phone</h1>
+          <p class="lede">
+            I’m testing whether a small model running entirely on a phone can
+            match the best models on a single task. I chose phishing detection
+            because it has a clear privacy constraint. An on-device model can
+            check incoming emails and texts without sending their contents to a
+            cloud service.
+          </p>
+          <a class="cta" href="#training">Explore the results <span>↓</span></a>
+        </div>
+        <figure>
+          <img
+            src="catch.png"
+            alt="An engraved fish leaps toward a red envelope on a fishing hook."
+            fetchpriority="high"
+          />
+        </figure>
+      </section>
+      <div class="wrap">
+        <dl class="stats">
+          <div>
+            <dt>01 / Email accuracy</dt>
+            <dd>65.30<span> → </span>96.08<small>%</small></dd>
+            <dd>
+              Before and after fine-tuning, measured on 5,000 validation emails
+            </dd>
+          </div>
+          <div>
+            <dt>02 / After compression</dt>
+            <dd>95.12<small>%</small></dd>
+            <dd>Validation accuracy with a 1,213.8 MiB model file</dd>
+          </div>
+          <div>
+            <dt>03 / On iPhone 16</dt>
+            <dd>2.57<small> s</small></dd>
+            <dd>
+              Median time from sharing a text to seeing the answer across six
+              cold starts
+            </dd>
+          </div>
+        </dl>
+        <p class="upnext">
+          <a href="#next">Up next ↘</a> Fine-tuning smaller models with beta
+          feedback, testing longer conversations and exploring federated
+          learning.
+        </p>
+      </div>
+      <section class="wrap chapter" id="training">
+        <div>
+          <p class="tag">01 / Fine-tuning</p>
+          <h2>Reducing false positives</h2>
+          <p>
+            I started with <a href="@repo#qwen-15b">Qwen2.5-1.5B-Instruct</a> to
+            see how well a small general-purpose model could detect phishing
+            before any task-specific training. It caught 90.64% of phishing
+            emails but flagged 60.04% of legitimate ones. At that rate I’d
+            expect people to ignore even the warnings that matter.
+          </p>
+          <p>
+            I kept the base weights fixed and used LoRA to train small updates
+            to the attention layers. I tested how many layers to adapt and which
+            parts of each layer to update.
+          </p>
+          <p>
+            Updating the query, key, value and output projections across all 28
+            layers worked best. False alarms fell from 1,501 to 99 on the same
+            2,500 legitimate emails. The model caught 2,403 of the 2,500
+            phishing emails.
+          </p>
+          <a class="ref" href="@doc/docs/modal_validation.md"
+            >Training protocol ↗</a
+          >
+        </div>
+        <figure class="plot">
+          <figcaption>From base model to phone</figcaption>
+          <fieldset>
+            <legend>Compare checkpoints by metric</legend>
+            <input checked type="radio" name="metric" id="accuracy" /><label
+              for="accuracy"
+              >Accuracy</label
+            >
+            <input type="radio" name="metric" id="recall" /><label for="recall"
+              >Recall</label
+            >
+            <input type="radio" name="metric" id="false" /><label for="false"
+              >False alarms</label
+            >
+            <!-- chart -->
+          </fieldset>
+          <p class="note">
+            One balanced set of 5,000
+            <a href="@repo#meajor">MeAJOR v2</a> emails, held constant across
+            runs. I used validation scores for model selection. The protected
+            test split stayed separate.
+          </p>
+        </figure>
+      </section>
+      <section class="wrap chapter">
+        <div>
+          <p class="tag">02 / Compression</p>
+          <h2>Fitting Qwen on an iPhone</h2>
+          <p>
+            I needed a standalone model for the phone. Merging the trained
+            updates into the original full-precision weights raised the
+            false-positive rate from 3.96% to 9.60%. I fixed that by merging
+            into the same weights the model had seen during training.
+          </p>
+          <p>
+            The resulting file was 2,950.4 MiB. I tested 12 compression formats,
+            allowing at most two percentage points of degradation in accuracy,
+            F1, recall and false-positive rate against each reference model.
+            Every answer also had to parse correctly.
+          </p>
+          <p>
+            Two formats passed. I chose Q6_K, the smaller of the two. It
+            retained 95.12% accuracy at 1,213.8 MiB.
+          </p>
+          <a class="ref" href="@doc/docs/quantization.md"
+            >All 12 formats and thresholds ↗</a
+          >
+        </div>
+        <figure>
+          <figcaption>Selected compression results</figcaption>
+          <table>
+            <thead>
+              <tr>
+                <th>Format</th>
+                <th>MiB</th>
+                <th>Accuracy</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Q8_0</th>
+                <td>1,570.3</td>
+                <td>96.06%</td>
+                <td>Pass</td>
+              </tr>
+              <tr class="pick">
+                <th>Q6_K</th>
+                <td>1,213.8</td>
+                <td>95.12%</td>
+                <td>Selected</td>
+              </tr>
+              <tr>
+                <th>Q5_0</th>
+                <td>1,050.3</td>
+                <td>95.14%</td>
+                <td>Fail</td>
+              </tr>
+              <tr>
+                <th>Q4_K_M</th>
+                <td>940.4</td>
+                <td>91.18%</td>
+                <td>Fail</td>
+              </tr>
+            </tbody>
+          </table>
+          <details>
+            <summary>Why Q5_0 failed the recall threshold</summary>
+            Recall fell to 93.96%, more than two points below the trained
+            adapter’s 96.12%. It missed too many scams. Format names describe
+            mixed precision across the file.
+          </details>
+        </figure>
+      </section>
+      <div class="ink">
+        <section class="wrap chapter" id="context">
+          <div>
+            <p class="tag">03 / Context challenge</p>
+            <h2>Testing a simpler classifier</h2>
+            <p>
+              Even compressed, Qwen took over a gigabyte. To check whether I
+              needed a language model at all, I trained
+              <a href="@repo#quick">Quick</a>, a logistic regression classifier
+              with a hashed bag of words. It records which words appear,
+              ignoring their order.
+            </p>
+            <p>
+              Quick reached 98.66% accuracy on the same validation emails. But
+              it missed “Your rent is due! Please pay using a gift card.” The
+              suspicious part was the combination of rent and the payment
+              method.
+            </p>
+            <p>
+              To test that distinction, I built a
+              <a href="@repo#context-challenge">challenge validation set</a> of
+              72 synthetic examples in 36 pairs. I used AI to draft the examples
+              and refine ambiguous cases. They cover impersonation, negation and
+              requests that only become suspicious in the context of an earlier
+              reply. None of the models trained on these examples.
+            </p>
+            <p>
+              A model had to classify both messages in a pair correctly. Quick
+              solved 6 of 36 pairs. Qwen 1.5B solved 28, including all six
+              multi-turn pairs.
+            </p>
+            <a class="ref" href="@doc/docs/research/context_challenge.md"
+              >Challenge design ↗</a
+            >
+          </div>
+          <figure class="letters">
+            <figcaption>Pair 01 / Payment reminder</figcaption>
+            <blockquote>
+              Hi, your invoice is due Friday.
+              <mark
+                >Please pay through the usual portal when you have a
+                moment.</mark
+              ><cite>Benign</cite>
+            </blockquote>
+            <blockquote>
+              Hi, your invoice is due Friday.
+              <mark
+                >Skip the usual portal and send me the card number and security
+                code here.</mark
+              ><cite>Phishing</cite>
+            </blockquote>
+          </figure>
+        </section>
+      </div>
+      <section class="wrap chapter">
+        <div>
+          <p class="tag">04 / Smaller models</p>
+          <h2>Training smaller language models</h2>
+          <p>
+            I wanted to keep Qwen’s advantage on context in a smaller model. I
+            trained <a href="@repo#bert-mini">BERT-Mini</a> first with dataset
+            labels, then in a separate run with Qwen’s predictions. Neither
+            pilot solved a complete pair.
+          </p>
+          <p>
+            I scaled up the training data and trained BERT-Mini,
+            <a href="@repo#bert-small">BERT-Small</a> and
+            <a href="@repo#minilm">MiniLM</a> on email and
+            <a href="@repo#mishra-soni">SMS</a> together. BERT-Small reached
+            99.39% accuracy on a stricter 4,574-email subset and 99.55% on 1,100
+            texts, yet solved just two pairs.
+          </p>
+          <p>
+            Qwen was the strongest model I tested on this challenge. I next
+            checked whether that advantage held on real messages from other
+            sources.
+          </p>
+          <a class="ref" href="@doc/docs/research/bert_scale.md"
+            >Student comparisons ↗</a
+          >
+        </div>
+        <figure class="pairs">
+          <figcaption>Pairs solved out of 36</figcaption>
+          <!-- pairs -->
+          <p class="note">
+            Each filled square counts one solved pair. The three smaller
+            language models shown here used joint training and full precision.
+            See the <a href="@repo#research-results">full benchmark tables</a>.
+          </p>
+        </figure>
+      </section>
+      <section class="wrap chapter">
+        <div>
+          <p class="tag">05 / Transfer</p>
+          <h2>Performance on independent datasets</h2>
+          <p>
+            I compared the compressed versions of Qwen and BERT-Small on an
+            independent
+            <a href="@repo#finance">financial scam dataset</a> without further
+            training. Qwen caught 92 more scams and flagged 20 more legitimate
+            messages.
+          </p>
+          <p>
+            Both missed all three
+            <a href="@repo#puget-sound">university impersonation openers</a>.
+            These short messages lacked sender history and later replies. That
+            small sample gave me a reason to test whole conversations.
+          </p>
+          <a class="ref" href="@doc/docs/research/scam_transfer.md"
+            >External evaluations ↗</a
+          >
+        </div>
+        <figure>
+          <figcaption>Financial messages · No retraining</figcaption>
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Scams caught</th>
+                <th>False alarms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>BERT-Small INT8</th>
+                <td>146 / 247</td>
+                <td>25 / 165</td>
+              </tr>
+              <tr>
+                <th>Qwen Q6_K</th>
+                <td>238 / 247</td>
+                <td>45 / 165</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note">
+            That’s a 27.3% false-positive rate for Qwen here, compared with
+            4.96% on my email validation set. Treat its advice as a reason to
+            double-check.
+          </p>
+        </figure>
+      </section>
+      <section class="wrap mobile" id="phone">
+        <p class="tag">06 / iOS research client</p>
+        <h2>On-device testing with the iOS app</h2>
+        <p>
+          I built the app to measure how long a check takes, compare models on
+          the same message and collect corrections. I use Qwen for text shared
+          through the shortcut and Quick for the SMS filter.
+        </p>
+        <div class="screens">
+          <figure>
+            <img
+              loading="lazy"
+              src="ios-share.png"
+              alt="Safari sharing a synthetic email with the Check with TinySecLM shortcut"
+            />
+            <figcaption>Share text from Safari</figcaption>
+            Choose the Check with TinySecLM shortcut to open the app and run
+            Qwen locally. The separate Share extension icon runs a Quick
+            preview.
+          </figure>
+          <figure>
+            <img
+              loading="lazy"
+              src="ios-check.png"
+              alt="Qwen warning and two human feedback buttons"
+            />
+            <figcaption>Correct the model</figcaption>
+            Label the message Phishing or Benign. Saving the text is optional.
+            Ratings stay on the phone unless you manually export them by USB or
+            AirDrop.
+          </figure>
+          <figure>
+            <img
+              loading="lazy"
+              src="ios-sms.png"
+              alt="Simulator replay of a local warning without the SMS body"
+            />
+            <figcaption>Check incoming SMS</figcaption>
+            Apple supplies the filtering API. My extension runs Quick, a
+            logistic classifier I trained on 87,012 emails. It leaves delivery
+            unchanged and can request a local warning for eligible unknown
+            senders.
+          </figure>
+        </div>
+        <p class="note">
+          The first screenshot shows a sample email on a local webpage in
+          Safari. All three screenshots use synthetic text in Simulator. The SMS
+          alert is a simulation. Live warnings depend on iOS. The filter can’t
+          see iMessage or when you open a conversation.
+          <a href="@doc/apps/ios/README.md">Client setup ↗</a>
+        </p>
+        <details>
+          <summary>How did I measure 2.57 seconds?</summary>
+          On an iPhone 16, I stopped the app before each run, then timed the
+          Share Sheet shortcut through to the visible Qwen result for the same
+          short gift-card request. Six launches took 2.48–3.25 seconds. I
+          excluded two permission prompts. The OS file cache could stay warm.
+          <a href="@doc/docs/decisions.md#share-sheet-timing">Timing notes ↗</a>
+        </details>
+      </section>
+      <section id="next">
+        <div class="wrap chapter">
+          <div>
+            <p class="tag">07 / What's next</p>
+            <h2>Research roadmap</h2>
+          </div>
+          <div>
+            <h3>Beta testing and labeled messages</h3>
+            <p>
+              I expect messages labeled by the people who received them to be
+              more useful for fine-tuning than another public dataset.
+              Recipients often know whether they expected an invoice or
+              recognized the sender. A public dataset rarely includes that
+              context.
+            </p>
+            <p>
+              I’ll use the app myself and invite a few beta testers to rate
+              predictions on their own emails and texts. Saving text is
+              optional. I’ll only train on messages people explicitly choose to
+              share for research.
+            </p>
+            <h3>Fine-tuning smaller models</h3>
+            <p>
+              I’ll remove duplicates and reserve a separate set of messages for
+              evaluation. I’ll use the rest to fine-tune the smaller models,
+              then compare them with their original versions and Qwen 1.5B. My
+              goal is to catch at least as many scams as Qwen without increasing
+              false alarms.
+            </p>
+            <h3>Multi-turn conversations</h3>
+            <p>
+              In one of the
+              <a href="@doc/docs/research/context_challenge.md"
+                >challenge pairs</a
+              >, both conversations end with “Read it out to me over the phone.”
+              One sender asked for a parcel tracking number. The other asked for
+              a one-time bank code.
+            </p>
+            <p>
+              I’ll test longer conversations one reply at a time, comparing the
+              latest message alone with the thread so far. I want to measure
+              when a model first detects the scam and how often it flags a
+              legitimate exchange too early.
+            </p>
+            <h3>Federated learning</h3>
+            <p>
+              I want to try training Quick and
+              <a href="@repo#qwen-05b">Qwen 0.5B</a> on devices and combining
+              updates while keeping text local. Updates can still leak
+              information. Secure aggregation and privacy tests are part of the
+              <a href="@doc/docs/research/federated_learning.md"
+                >research plan</a
+              >. The beta doesn’t send updates.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <strong>TinySecLM</strong
+      ><a href="@repo#citations">Sources &amp; citations ↗</a
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

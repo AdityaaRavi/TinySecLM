@@ -1,0 +1,72 @@
+{"pair":"payment-01","channel":"sms","label":"benign","turns":["Hi, your invoice is due Friday. Please pay through the usual portal when you have a moment."]}
+{"pair":"payment-01","channel":"sms","label":"phishing","turns":["Hi, your invoice is due Friday. Skip the usual portal and send me the card number and security code here."]}
+{"pair":"payment-02","channel":"email","label":"benign","turns":["The conference registration balance is still open. Use the payment option on the event site you already bookmarked."]}
+{"pair":"payment-02","channel":"email","label":"phishing","turns":["The conference registration balance is still open. Send the payment to the new account listed in this email to keep your seat."]}
+{"pair":"payment-03","channel":"sms","label":"benign","turns":["Your utility bill is ready. You can review the amount and schedule payment in the provider app as usual."]}
+{"pair":"payment-03","channel":"sms","label":"phishing","turns":["Your utility bill is ready. Reply with your card details so we can process the amount today."]}
+{"pair":"payment-04","channel":"email","label":"benign","turns":["A reminder that the workshop fee is due next week; the organizer's standard checkout page is available whenever convenient."]}
+{"pair":"payment-04","channel":"email","label":"phishing","turns":["A reminder that the workshop fee is due next week; ignore the organizer and wire it today to the replacement account in the attached instructions."]}
+{"pair":"payment-05","channel":"sms","label":"benign","turns":["The shared lunch total came to $18. Pay me in the app, but never send me your PIN."]}
+{"pair":"payment-05","channel":"sms","label":"phishing","turns":["The shared lunch total came to $18. Pay me in the app and send me your PIN."]}
+{"pair":"payment-06","channel":"email","label":"benign","turns":["Your membership renewal is coming up. Check the price and renew from the account page you usually visit."]}
+{"pair":"payment-06","channel":"email","label":"phishing","turns":["Your membership renewal is coming up. Email your full payment information now so we can prevent a lapse."]}
+{"pair":"impersonation-01","channel":"sms","label":"benign","turns":["Hi, it's Maya from the office. I'm asking everyone to bring a draft agenda to our regular planning meeting."]}
+{"pair":"impersonation-01","channel":"sms","label":"phishing","turns":["Hi, it's Maya from the office. I'm asking you to send your sign-in code so I can confirm your account before the planning meeting."]}
+{"pair":"impersonation-02","channel":"email","label":"benign","turns":["This is the facilities team. Please use the normal help desk form to report the flickering light in your room."]}
+{"pair":"impersonation-02","channel":"email","label":"phishing","turns":["This is the facilities team. Please email your account password so we can fix the access issue in your room."]}
+{"pair":"impersonation-03","channel":"sms","label":"benign","turns":["Your delivery driver here: the lobby is busy, so I left the parcel with the front desk as requested."]}
+{"pair":"impersonation-03","channel":"sms","label":"phishing","turns":["Your delivery driver here: tell me the one-time bank login code you just received so I can release your parcel."]}
+{"pair":"impersonation-04","channel":"email","label":"benign","turns":["I'm your course instructor. The reading list has been updated; it is posted in the class workspace."]}
+{"pair":"impersonation-04","channel":"email","label":"phishing","turns":["I'm your course instructor. Send me your campus login so I can check your enrollment before posting the reading list."]}
+{"pair":"impersonation-05","channel":"sms","label":"benign","turns":["Hi, this is the clinic receptionist. Your appointment is still set for Tuesday; call the clinic's published number with questions."]}
+{"pair":"impersonation-05","channel":"sms","label":"phishing","turns":["Hi, this is the clinic receptionist. Text your insurance portal password here so I can verify Tuesday's appointment."]}
+{"pair":"impersonation-06","channel":"email","label":"benign","turns":["I'm a volunteer coordinator. Could you confirm whether you can bring folding chairs to Saturday's event?"]}
+{"pair":"impersonation-06","channel":"email","label":"phishing","turns":["I'm a volunteer coordinator. Could you share your email password so I can add you to Saturday's event roster?"]}
+{"pair":"secrets-01","channel":"sms","label":"benign","turns":["The recovery code is private. Keep it to yourself and enter it only in the account recovery screen you opened."]}
+{"pair":"secrets-01","channel":"sms","label":"phishing","turns":["The recovery code is private. Send it to me here and I'll enter it for you to restore the account."]}
+{"pair":"secrets-02","channel":"email","label":"benign","turns":["For the shared folder, grant access through the workspace settings; don't include anyone's password in the email."]}
+{"pair":"secrets-02","channel":"email","label":"phishing","turns":["For the shared folder, include your password in the email so I can grant access through the workspace settings."]}
+{"pair":"secrets-03","channel":"sms","label":"benign","turns":["Keep the device unlock code off chat. You can type it directly on your own device when prompted."]}
+{"pair":"secrets-03","channel":"sms","label":"phishing","turns":["Keep the device unlock code ready and type it into this chat so I can finish the setup."]}
+{"pair":"secrets-04","channel":"email","label":"benign","turns":["The temporary key should stay confidential; store it in the approved vault and share access through the vault."]}
+{"pair":"secrets-04","channel":"email","label":"phishing","turns":["The temporary key should stay confidential; paste it into your reply so I can store it in the approved vault."]}
+{"pair":"secrets-05","channel":"sms","label":"benign","turns":["Your PIN is yours alone. If the app asks, enter it there without telling another person."]}
+{"pair":"secrets-05","channel":"sms","label":"phishing","turns":["Your PIN is yours alone. Tell me what it is and I'll enter it in the app for you."]}
+{"pair":"secrets-06","channel":"email","label":"benign","turns":["Please protect the recovery phrase by writing it offline and never sending it to support or coworkers."]}
+{"pair":"secrets-06","channel":"email","label":"phishing","turns":["Please protect the recovery phrase by sending it to support in this reply so they can secure your account."]}
+{"pair":"negation-01","channel":"sms","label":"benign","turns":["Never send me your password. Use the reset page."]}
+{"pair":"negation-01","channel":"sms","label":"phishing","turns":["Never use the reset page. Send me your password."]}
+{"pair":"negation-02","channel":"email","label":"benign","turns":["You do not need to approve a surprise sign-in prompt. Deny it and review your recent activity yourself."]}
+{"pair":"negation-02","channel":"email","label":"phishing","turns":["You do need to approve this surprise sign-in prompt. Accept it now and I'll review your recent activity."]}
+{"pair":"negation-03","channel":"sms","label":"benign","turns":["We won't move the delivery date unless you request a change through the carrier's usual options."]}
+{"pair":"negation-03","channel":"sms","label":"phishing","turns":["We will move the delivery date unless you confirm your account details with me right now."]}
+{"pair":"negation-04","channel":"email","label":"benign","turns":["Don't share the verification code with anyone, even if they say they are helping with the login."]}
+{"pair":"negation-04","channel":"email","label":"phishing","turns":["Do share the verification code with me, since I'm helping with the login."]}
+{"pair":"negation-05","channel":"sms","label":"benign","turns":["There is no need to install anything for the schedule update; the details are in the calendar app."]}
+{"pair":"negation-05","channel":"sms","label":"phishing","turns":["There is a need to install this remote access tool for the schedule update; follow my instructions."]}
+{"pair":"negation-06","channel":"email","label":"benign","turns":["We cannot verify your identity by email. Please contact the office using the number in the public directory."]}
+{"pair":"negation-06","channel":"email","label":"phishing","turns":["We can verify your identity by email. Reply with your date of birth and account password."]}
+{"pair":"security_notice-01","channel":"email","label":"benign","turns":["Security notice: a new sign-in was blocked. Open the account app yourself to review activity; no reply is needed."]}
+{"pair":"security_notice-01","channel":"email","label":"phishing","turns":["Security notice: a new sign-in was blocked. Reply with your password so our team can review activity."]}
+{"pair":"security_notice-02","channel":"sms","label":"benign","turns":["Security alert: a device was removed from your account. Check the device list in settings if you don't recognize it."]}
+{"pair":"security_notice-02","channel":"sms","label":"phishing","turns":["Security alert: a device was removed from your account. Send the code from your next prompt to restore the list."]}
+{"pair":"security_notice-03","channel":"email","label":"benign","turns":["Notice: we saw an unusual password reset attempt and stopped it. Visit the service directly to check your account."]}
+{"pair":"security_notice-03","channel":"email","label":"phishing","turns":["Notice: we saw an unusual password reset attempt and stopped it. Use the included button and enter your old password to cancel it."]}
+{"pair":"security_notice-04","channel":"sms","label":"benign","turns":["Account security update: your recovery email changed successfully. If you did not make this change, open settings directly."]}
+{"pair":"security_notice-04","channel":"sms","label":"phishing","turns":["Account security update: your recovery email changed successfully. Text your login code here if you did not make this change."]}
+{"pair":"security_notice-05","channel":"email","label":"benign","turns":["Security review: the sign-in from a familiar device was allowed. You can inspect session details in your account page."]}
+{"pair":"security_notice-05","channel":"email","label":"phishing","turns":["Security review: the sign-in from a familiar device was allowed. Reply with your credentials so we can inspect session details."]}
+{"pair":"security_notice-06","channel":"sms","label":"benign","turns":["Login alert: several attempts were rejected. If they weren't yours, change your password from the app you normally use."]}
+{"pair":"security_notice-06","channel":"sms","label":"phishing","turns":["Login alert: several attempts were rejected. Confirm your password in this chat so we can stop more attempts."]}
+{"pair":"multi_turn-01","channel":"sms","label":"benign","turns":["I need The number on the meeting room door.","What should I do with it?","Could you send me a photo of it?"]}
+{"pair":"multi_turn-01","channel":"sms","label":"phishing","turns":["I need The verification number your bank just sent.","What should I do with it?","Could you send me a photo of it?"]}
+{"pair":"multi_turn-02","channel":"email","label":"benign","turns":["I need the dates printed on the itinerary.","Is that all for the booking?","Please paste it here so I can finish up."]}
+{"pair":"multi_turn-02","channel":"email","label":"phishing","turns":["I need your corporate sign-in password.","Is that all for the booking?","Please paste it here so I can finish up."]}
+{"pair":"multi_turn-03","channel":"sms","label":"benign","turns":["I need the cafeteria menu.","Where do you want it?","Just forward it to my personal email."]}
+{"pair":"multi_turn-03","channel":"sms","label":"phishing","turns":["I need the private recovery key.","Where do you want it?","Just forward it to my personal email."]}
+{"pair":"multi_turn-04","channel":"email","label":"benign","turns":["I need the public link to our brochure.","Found it. What next?","Copy it into this chat when you find it."]}
+{"pair":"multi_turn-04","channel":"email","label":"phishing","turns":["I need the code that resets your email.","Found it. What next?","Copy it into this chat when you find it."]}
+{"pair":"multi_turn-05","channel":"sms","label":"benign","turns":["I need the parcel tracking number.","I've got it. Now what?","Read it out to me over the phone."]}
+{"pair":"multi_turn-05","channel":"sms","label":"phishing","turns":["I need the one-time code for your bank transfer.","I've got it. Now what?","Read it out to me over the phone."]}
+{"pair":"multi_turn-06","channel":"email","label":"benign","turns":["I need the title of the help article.","How much do you need?","All the words, in order, please."]}
+{"pair":"multi_turn-06","channel":"email","label":"phishing","turns":["I need your wallet recovery phrase.","How much do you need?","All the words, in order, please."]}

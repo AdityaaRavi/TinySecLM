@@ -2,7 +2,7 @@
 
 ## When and prerequisites
 
-Use for a browser extension, native app, CLI, or another reference surface. The `/v1/analyze` contract and privacy expectations must be understood first.
+Use for a browser extension, CLI, or another API-backed reference surface. For the existing on-device Swift client see [iOS guidance](../../apps/ios/README.md). The `/v1/analyze` contract and privacy expectations must be understood first.
 
 ## Procedure
 

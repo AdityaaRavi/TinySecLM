@@ -8,6 +8,8 @@ dependencies = [
   "inspect-ai>=0.3.159,<0.4",
   "psutil>=7,<8",
   "scikit-learn>=1.6,<2",
+  "numpy>=1.26,<3",
+  "scipy>=1.15,<2",
   "tinyseclm-core",
   "tinyseclm-datasets",
   "typer>=0.16,<1",

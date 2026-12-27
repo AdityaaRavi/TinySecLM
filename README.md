@@ -1,191 +1,220 @@
 # TinySecLM
 
-I am working on creating TinySecLM, a privacy-focused SLM that could run on-device on a smartphone and detect phishing and social engineering attacks over multi-turn conversations across email, SMS, etc.
+How small can a phishing detector get before it loses the context that makes a message suspicious? TinySecLM studies that question across email, SMS and short conversations, then measures the trade-offs on an iPhone.
 
-To that end, I started with building the research infrastructure for building and evaluating such small language models. Now, to build an initial model, I am working on fine-tuning the `Qwen2.5-1.5B-Instruct` model.
+## Summary
 
-## Current status
+### Model results
 
-The research foundation is in place:
+Fine-tuning [Qwen2.5-1.5B-Instruct](#qwen-15b) increased accuracy from **65.30% to 96.08%** and reduced the false-positive rate from **60.04% to 3.96%** on the same 5,000 balanced [MeAJOR v2.0](#meajor) validation emails. The model selected for the phone scored **95.12% accuracy** and occupies 1,213.8 MiB.
 
-- Canonical Pydantic schemas define messages, provenance, examples, assessments,
-  evidence, and API requests/responses.
-- The MeAJOR v2.0 dataset adapter converts the local Parquet release, maps its
-  labels explicitly, and assigns deterministic content-hash train/validation/test
-  partitions while keeping duplicate content together.
-- Training preparation produces chat and prompt-completion SFT records without
-  allowing protected test records into training by default.
-- Evaluation provides an Inspect AI task, normalized prediction artifacts, and
-  accuracy, precision, recall, F1, false-positive/negative, validity, and
-  latency metrics.
-- The API and reference playground work with deterministic mock,
-  OpenAI-compatible, in-process local Transformers, and Apple Silicon MLX
-  backends, including a local LoRA adapter.
+| Checkpoint                          |   Accuracy | Phishing F1 |     Recall | False-positive rate |
+| ----------------------------------- | ---------: | ----------: | ---------: | ------------------: |
+| Pretrained instruction model        |     65.30% |      0.7232 |     90.64% |              60.04% |
+| LoRA · Q/V, last 8 layers           |     76.32% |      0.7662 |     77.60% |              24.96% |
+| LoRA · Q/V, last 16                 |     90.20% |      0.9036 |     91.88% |              11.48% |
+| LoRA · Q/V, all 28                  |     94.32% |      0.9435 |     94.88% |               6.24% |
+| LoRA · Q/K/V/O, last 16             |     92.92% |      0.9299 |     93.88% |               8.04% |
+| **Selected LoRA · Q/K/V/O, all 28** | **96.08%** |  **0.9608** | **96.12%** |           **3.96%** |
+| Merged BF16 from NF4                |     96.14% |      0.9613 |     95.92% |               3.64% |
+| BF16 GGUF                           |     96.24% |      0.9623 |     95.88% |               3.40% |
+| Q8_0 GGUF                           |     96.06% |      0.9605 |     95.76% |               3.64% |
+| **iPhone · Q6_K GGUF**              | **95.12%** |  **0.9512** | **95.20%** |           **4.96%** |
 
-### Model results: local held-out test and Modal validation
+Q, K, V and O are the query, key, value and output projections in attention. The table uses the same validation IDs across runtimes. All outputs parsed, including 4,999 base responses that needed Markdown cleanup. The smallest model passing the [12-format compression study](docs/quantization.md#completed-quantization-results) was Q6_K. These are model-selection results. The [early MLX test](docs/research/qwen_baselines.md) used a separate 100-email sample. See the [frozen validation protocol](docs/modal_validation.md) for adapter settings and parser recovery.
 
-The initial model is `Qwen2.5-1.5B-Instruct`.
+**Smaller models were fast but struggled with intent.** On the [context challenge](#context-challenge), Qwen got both sides of 28 out of 36 pairs right. [Quick](#quick) solved six, and the jointly trained [BERT-Small](#bert-small) in FP32 solved two. [Compare every student and training approach](#research-results).
 
-> Qwen et al. (2025). _Qwen2.5 Technical Report_. arXiv:2412.15115.
-> https://doi.org/10.48550/arXiv.2412.15115
+### Mobile client
 
-Both runs used the same predeclared, deterministic, balanced 100-example sample
-(50 benign and 50 phishing) from the held-out MeAJOR v2.0 test partition. They
-used the `phishing_binary_v1` prompt, deterministic decoding (`temperature=0`),
-and at most 128 generated tokens. Inference ran locally through MLX with the
-same Q4 base checkpoint on Apple Silicon; no message content was sent to a
-hosted service.
+The iOS beta runs locally and can give a second opinion on text shared from compatible apps. It can miss scams and flag legitimate messages.
 
-The first two columns below use that same held-out test sample. The best
-Modal-trained adapter was selected and measured on a separate validation sample;
-its scores are **not directly comparable** with the test columns. Latency also
-uses different hardware.
+**iPhone demo** · [Build and walkthrough](apps/ios/README.md) · [Timing study](docs/decisions.md#share-sheet-timing)
 
-| Metric                            | Base Qwen2.5-1.5B    | LoRA, 600 iterations | Best Modal LoRA: attention, all 28 layers |
-| --------------------------------- | -------------------- | -------------------- | ----------------------------------------- |
-| Evaluation split / sample         | Held-out test / 100  | Held-out test / 100  | Validation / 176 eligible                 |
-| Accuracy                          | 61.6% (61/99 parsed) | 77.0% (77/100)       | 96.0% (169/176)                           |
-| Phishing precision                | 59.3%                | 77.6%                | 95.3%                                     |
-| Phishing recall                   | 71.4%                | 76.0%                | 96.5%                                     |
-| Phishing F1                       | 0.648                | 0.768                | 0.959                                     |
-| False positives / false negatives | 24 / 14              | 11 / 12              | 4 / 3                                     |
-| Benign-mail false-positive rate   | 48.0%                | 22.0%                | 4.4%                                      |
-| Valid structured-output rate      | 99.0%                | 100.0%               | 100.0%                                    |
-| Mean latency                      | 3.57 s/email         | 3.32 s/email         | 1.05 s/email on Modal L4                  |
-
-The adapter is an initial QLoRA-style MLX run: rank 8, scale 16, dropout 0.05,
-trained for 600 iterations. Adapters were added to the query (`q_proj`) and
-value (`v_proj`) projections in the self-attention blocks of the final 16
-transformer layers. This is a deliberately small, focused adaptation: it lets
-the model adjust what information it attends to and what it carries forward,
-without retraining the full 1.5B-parameter model.
-
-On the initial small fixed test sample, the local adapter reduced false
-positives from 24 to 11 while also reducing false negatives from 14 to 12.
-That result was an early signal, not a generalization or deployment claim.
-
-The [Modal LoRA pilot](docs/modal_lora.md) then trained five QLoRA variants on a
-deterministic MeAJOR training sample. The best by validation F1 used rank 8,
-alpha 16, dropout 0.05, and query, key, value, and output projections in all
-28 attention layers for 240 optimizer steps. A 1,024-token cap retained 2,109
-training emails and 176 validation emails; the protected test partition was
-not used. The final-16-layer attention variant also scored 96.0% accuracy on
-those same 176 emails, with one fewer false positive and one more false negative.
-This small validation sample does not establish generalization. The five PEFT
-adapters and full results are saved outside Git; run metadata records the exact
-data, prompt, base-model revision, runtime, and decoding configuration.
-
-The baseline dataset is MeAJOR v2.0.
-
-> Cardoso, Francisco; Vitorino, João; Mendes, Paulo; Maia, Eva; Praça, Isabel
-> (2026). _MeAJOR: Merged email Assets from Joint Open-source Repositories_
-> (Version 2.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.18471483
-
-### Interactive inference playground
-
-The reference playground calls the same versioned API used in experiments and
-shows the selected backend, model, latency, risk score, and parser warnings.
-These examples illustrate current model output, not a safety guarantee.
-
-Completed local evaluation runs are also shown in a comparison table. It reads
-only saved run metadata and aggregate metrics through the API, never message or
-prediction content. See the [running guide](docs/running.md#apple-silicon-mlx--lora-inference)
-for the MLX setup and external-drive artifact layout.
+<!-- Add the unlisted YouTube walkthrough link to the iPhone demo line above. -->
 
 <p align="center">
-  <img src="docs/pics/begnin-sample.png" alt="Research client showing a likely benign Qwen assessment" width="45%">
-  <img src="docs/pics/phishing-sample.png" alt="Research client showing a likely phishing Qwen assessment" width="45%">
+  <img src="docs/pics/ios-share.png" width="30%" alt="Safari sharing a synthetic email through Check with TinySecLM">
+  <img src="docs/pics/ios-check.png" width="30%" alt="Qwen flags a synthetic request to verify a password and offers Phishing and Benign labels">
+  <img src="docs/pics/ios-sms.png" width="30%" alt="Simulator sample warning with only the final four digits of a fictional sender">
 </p>
 
-## Architecture
+_Simulator captures with synthetic text. The first screen shows a sample email on a local webpage in Safari. The SMS panel shows an in-app replay of the filter decision and a local warning. The timing shown on screen is from the simulator._
 
-Canonical contracts are the center; native dataset and runtime details terminate
-at thin adapters.
+**Share for a second opinion.** Select text in an app that supports sharing and choose **Share → Check with TinySecLM**. This shortcut opens the main app and runs Qwen2.5-1.5B locally. Look in the actions beneath the app icons. The TinySecLM icon opens a separate lightweight Quick preview. Sharing a link checks the URL string without fetching the page.
 
-```mermaid
-flowchart LR
-    Source["Public dataset"] --> Adapter["Dataset adapter"]
-    Adapter --> Canonical["Canonical examples\ncore schemas"]
-    Canonical --> SFT["SFT preparation"]
-    Canonical --> Inspect["Inspect AI task"]
-    Inspect --> Artifacts["Inspect logs + JSON/JSONL metrics"]
-    Request["API request\ncore schema"] --> Backend["SecurityModelInferenceInterface"]
-    Backend --> Assessment["Security assessment\ncore schema"]
-    Assessment --> API["FastAPI /v1"]
-    API --> Client["TypeScript API wrapper"]
-    Client --> Web["Reference playground"]
-    Client -.-> Future["Extension / iOS / CLI"]
+**Screen incoming texts.** The experimental [IdentityLookup extension](apps/ios/Filter/FilterController.swift) uses Quick for eligible messages from unknown senders. It always returns `.none`, leaves delivery unchanged and attempts a local warning without saving the body. iOS may suppress the alert. The extension cannot monitor iMessage, email or which messages you open.
+
+**How long does it take?** On an iPhone 16, the median time from tapping the shortcut to seeing a Qwen result was **2.57 seconds** across six process cold starts with one short synthetic message. The app was closed before each run. The OS could still cache files. [Timing protocol and limitations](docs/decisions.md#share-sheet-timing)
+
+### Learning from real messages
+
+<p align="center">
+  <img src="docs/pics/ios-review.png" width="30%" alt="A saved message with the original Qwen prediction, human label and controls to remove the text or rating">
+  <img src="docs/pics/ios-export.png" width="30%" alt="Research feedback settings with optional retention and a manual USB export">
+</p>
+
+A reviewer can mark a message **Phishing** or **Benign**, regardless of what the model predicted. The client keeps the prediction and human judgment separately so we can study both missed scams and false alarms. Saving the message itself is optional and off by default.
+
+For this beta, I plan to **manually transfer** selected, rated examples from my phone by USB or AirDrop for the research study. The iOS client stores reviews locally and has no automatic upload or training job. A prepared export contains plaintext. I’ll review permissions, remove identifying details, check labels and eliminate duplicates and evaluation overlap before using examples for fine-tuning. Messages people choose to check are a biased sample, so they cannot establish the everyday rate of scams. [Feedback and transfer instructions](apps/ios/README.md#collecting-real-examples-offline)
+
+## Research results
+
+### Smaller models and distillation
+
+Each pair changes context while keeping similar wording. Credit requires both classifications to be correct. The first group uses the original 5,000 validation emails. The second uses a stricter 4,574-email subset and 1,100 [Mishra–Soni SMS](#mishra-soni) examples. Percentages are accuracy. A dash means the result is unavailable for this comparison.
+
+| Training approach                          | Full email | Body only | SMS | Context pairs |
+| ------------------------------------------ | ---------: | --------: | --: | ------------: |
+| Quick · hashed words                       |     98.66% |    92.30% |   — |          6/36 |
+| [BERT-Mini](#bert-mini) · supervised pilot |     80.20% |    64.96% |   — |          0/36 |
+| BERT-Mini · distilled pilot                |     80.22% |    65.98% |   — |          0/36 |
+| BERT-Mini · body-only pilot                |     78.12% |    78.06% |   — |          0/36 |
+
+| Larger training runs       | Full email | Body only |    SMS | Context pairs |
+| -------------------------- | ---------: | --------: | -----: | ------------: |
+| BERT-Mini · full email     |     99.10% |    93.48% | 22.27% |          9/36 |
+| BERT-Mini · body only      |     93.86% |    98.05% | 77.45% |          3/36 |
+| BERT-Mini · mixed          |     98.95% |    97.62% | 74.73% |          2/36 |
+| BERT-Mini · mixed then SMS |     93.64% |    89.51% | 99.55% |          1/36 |
+| BERT-Mini · joint          |     99.13% |    97.90% | 99.27% |          2/36 |
+| [MiniLM](#minilm) · joint  |     99.28% |    98.12% | 99.45% |          1/36 |
+| BERT-Small · joint         |     99.39% |    98.27% | 99.55% |          2/36 |
+| BERT-Small · joint INT8    |     99.43% |    98.29% | 99.55% |          3/36 |
+
+Joint training recovered email performance after sequential SMS adaptation. The models still missed changes in intent, so the phone offers a manual choice of models. The INT8 row uses the research quantizer. The iPhone uses a separate Core ML conversion.
+
+### Experiment guide
+
+The external studies include [Nazario phishing](#nazario), [SpamAssassin hard ham](#spamassassin), [UCI SMS](#uci-sms), [NCSU](#ncsu), [SmishX](#smishx) and [LoveFraud02](#lovefraud). Some sources have only one class, so their flag rates cannot establish overall accuracy.
+
+| Question                              | What we observed                                                                                                                                                                                                                 | Study                                                                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Does fine-tuning help?                | On 100 held-out emails, the initial MLX adapter reduced false alarms from 24 to 11 and misses from 14 to 12.                                                                                                                     | [Early baselines](docs/research/qwen_baselines.md)                                                                                  |
+| Which adapter should we compress?     | Attention LoRA across all 28 layers reached 96.08% accuracy and 0.9608 phishing F1 on 5,000 balanced MeAJOR validation emails.                                                                                                   | [Pilot](docs/modal_lora.md) · [Frozen comparison](docs/modal_validation.md)                                                         |
+| How small can Qwen go?                | Q6_K was the smallest of 12 formats meeting the quality budgets. At 1,213.8 MiB it reached 95.12% accuracy, 95.20% recall and 4.96% false positives on that validation set.                                                      | [Quantization](docs/quantization.md)                                                                                                |
+| Can a smaller student follow context? | A BERT-Mini distillation pilot solved zero complete pairs. Joint training on email and SMS favored BERT-Small over BERT-Mini and MiniLM on the selected F1 measure.                                                              | [Context challenge](docs/research/context_challenge.md) · [Scaling](docs/research/bert_scale.md) · [Joint study](docs/decisions.md) |
+| What happens on unfamiliar messages?  | On the [financial scam cohort](#finance) Qwen caught 238 of 247 scams and flagged 45 of 165 legitimate messages. BERT-Small INT8 caught 146 and flagged 25. Both missed three [university impersonation attempts](#puget-sound). | [Historical transfer](docs/research/historical.md) · [Scam transfer](docs/research/scam_transfer.md)                                |
+
+These experiments use different splits and tasks. The frozen email comparison uses one training seed. Accuracy on a balanced benchmark does not predict how often a warning will be correct in a personal inbox. See the [initial model and data selection memo](docs/research/model_dataset_selection.md) and [research decisions](docs/decisions.md) for dataset provenance, split rules, calibration and routing trade-offs.
+
+## Quick start
+
+For the illustrated research story, see the [site preview and publishing instructions](site/README.md).
+
+The mock playground runs without model weights or a private dataset. With Git, curl, a POSIX shell and Node.js with Corepack installed, run from the repository root on macOS or Linux.
+
+```sh
+make bootstrap
+make demo
 ```
 
-The dependency rule is `core ← datasets/inference/training/evaluation ← api ←
-UI`. Dataset-native shapes stop at adapters, runtime-specific shapes stop at
-backends, and UIs contain no prompts, label mapping, or scoring logic.
+Open [the playground](http://127.0.0.1:5173) or [the API docs](http://127.0.0.1:8000/docs). The default mock checks the workflow only. The examples below used local Transformers. Follow the [running guide](docs/running.md) for local inference, MLX adapters, hosted backends and evaluation. A hosted backend can send submitted content off the machine.
 
-## Canonical schemas
+<p align="center">
+  <img src="docs/pics/benign-sample.png" alt="Playground assessing an ordinary meeting update" width="45%">
+  <img src="docs/pics/phishing-sample.png" alt="Playground assessing a request for gift card codes" width="45%">
+</p>
 
-The source of truth is
-`packages/core/src/tinyseclm_core/schemas.py`:
+The [native iOS client](apps/ios/README.md) requires Xcode and separate local model artifacts. This repository includes the source, prompts, fixtures and experiment procedures. It does not distribute trained weights, private feedback or raw research corpora.
 
-- `Message` — role and non-empty text for single-message and multi-turn input.
-- `DatasetProvenance` — source, version, record ID, license, transformations,
-  attribution, and redistribution status.
-- `CanonicalSecurityExample` — stable ID, messages, task, labels, protected
-  split, provenance, tactics, evidence, and metadata.
-- `EvidenceSpan` — message index, exact quote, tactic, and optional offsets.
-- `SecurityAssessment` and `InferenceModelMetadata` — prediction, risk,
-  evidence, model identity, latency, tokens, raw output, and parser warnings.
-- `SecurityAnalysisRequest` / `SecurityAnalysisResponse` — the stable inference
-  and HTTP boundary.
+## Repository map
 
-The initial taxonomy supports `binary_phishing_detection` with `benign` and
-`phishing` labels. Pydantic rejects malformed records, including empty messages,
-unknown enum values, invalid risk scores, and invalid evidence.
+| Path                                                                                                                             | Responsibility                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [Core](packages/core/src/tinyseclm_core/schemas.py)                                                                              | Canonical messages, provenance, examples, assessments and versioned API contracts             |
+| [Datasets](packages/datasets) · [Training](packages/training)                                                                    | Adapt and validate native records, keep duplicates together and prepare supervised examples   |
+| [Inference](packages/inference) · [Evaluation](packages/evaluation)                                                              | Backend interface, model runtimes, Inspect tasks, metrics and comparisons                     |
+| [API](packages/api) → [TypeScript wrapper](packages/api-wrapper) → [Playground](apps/playground)                                 | FastAPI and the React research client                                                         |
+| [iOS](apps/ios)                                                                                                                  | Independent SwiftUI app, App Intent, Share and Message Filter extensions with local inference |
+| [Scripts](scripts) · [Configs](configs) · [Examples](data/examples)                                                              | Reproduction commands, versioned prompts and synthetic fixtures                               |
+| [LoRA notebook](notebooks/lora_and_quantization_progress.ipynb) · [Quantization notebook](notebooks/quantization_progress.ipynb) | Reports computed from local research artifacts                                                |
 
-## Repository layout
+Keep local models, raw data, processed splits and run outputs under Git-ignored `artifacts/`. Use `make ci` for the offline monorepo checks. Xcode tests run separately. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
-```text
-configs/                 versioned prompts and evaluation/serving configuration
-data/examples/           small commit-safe fixtures
-data/raw/                ignored local source datasets
-data/processed/          ignored canonical and SFT artifacts
-packages/core/           canonical contracts, prompt, and parser utilities
-packages/datasets/       adapters, validation, JSONL I/O, and CLI
-packages/training/       canonical-to-SFT conversion
-packages/evaluation/     Inspect task/scorer and aggregate metrics CLI
-packages/inference/      inference contract, factory, and backends
-packages/api/            FastAPI service
-packages/api-wrapper/    typed TypeScript API wrapper
-apps/playground/         React/Vite reference UI
-tests/                   offline end-to-end fixture flow
-```
+## Research roadmap
 
-## Running and research documentation
+- **Multi-turn conversations.** A scam can unfold over several emails or texts. I want to compare the latest message alone with the conversation so far, measuring how early a model detects the risk and how often it flags an ordinary exchange. See the [first six synthetic conversation pairs](docs/research/context_challenge.md).
+- **Generalization.** Test on independent campaigns and ordinary transactions. Measure false alarms and calibration before considering automatic escalation.
+- **Compression and personalization.** Compare new distillation targets, smaller encoders, quantization and per-user adapters. Measure peak memory, energy and latency on real devices.
+- **Federated learning.** I plan to test training across phones with at least a tiny classifier and [Qwen2.5-0.5B](#qwen-05b). The goal is to combine local model updates while keeping the underlying messages on each phone. This is a proposed study. The beta does not train on-device or send updates. [Study design and privacy risks](docs/research/federated_learning.md)
 
-Operational setup, mock and local-model inference, dataset conversion,
-evaluation, and development commands are in the [running guide](docs/running.md).
-The current model/dataset selection rationale and planned experiment design are
-in [model and dataset selection](docs/research/model_dataset_selection.md).
+## License
 
-## What's next
+Copyright © 2026 TinySecLM contributors. The project's own code and documentation are source available under the [Sustainable Use License v1.0](LICENSE). It permits personal, non-commercial and internal business use, and restricts redistribution to free, non-commercial distribution. See the full license for conditions and notices. Third-party models, data and dependencies retain their own terms. See the [model release plan](docs/model_release.md).
 
-1. **Completed:** the [Modal LoRA pilot](docs/modal_lora.md) trained five bounded
-   variants on the same MeAJOR training sample. On 176 usable validation emails,
-   the all-layer attention adapter reached 96.0% accuracy and 0.959 F1; the
-   final-16-layer attention adapter also reached 96.0% accuracy and 0.959 F1
-   when rounded. The protected test partition was not used. The saved PEFT
-   adapters and full results are outside Git under
-   `/Volumes/ml-datasets/tinyseclm/modal-lora-results/0e5edda4cb6f2a01c1a8/`.
-2. Quantize that best model aggressively and measure how small it can become
-   while retaining useful phishing-detection performance.
-3. Move from model tuning to model compression: investigate what can be removed
-   to make the model smaller and faster without giving up too much performance.
-4. Try model distillation, using the best model as a teacher for a much smaller
-   student that can run comfortably on a phone.
-5. Explore on-device-only adapters: personalize a model for a specific user
-   without their data ever leaving their phone.
+## Citations
 
-Current constraints are intentional research limitations: no TinySecLM
-phishing-specific fine-tuned weights or calibrated threshold are included in the
-repository; the first comparison is limited to a 100-example test sample; only
-binary JSON assessments are implemented; and local generation is single-process,
-serialized, and not yet optimized for batching or mobile deployment.
+### Model checkpoints
+
+#### Qwen 1.5B
+
+Qwen Team. [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306), revision `989aa79`, Apache-2.0. Base for MLX, LoRA, teacher scoring and GGUF. [Qwen2.5 Technical Report](https://arxiv.org/abs/2412.15115).
+
+#### BERT-Mini
+
+Google. [Uncased BERT, L-4 H-256 A-4](https://huggingface.co/google/bert_uncased_L-4_H-256_A-4/tree/387825ce42dbb39b87911cdf8e383ee3b25184f8), revision `387825c`, Apache-2.0. [Turc et al., 2019](https://arxiv.org/abs/1908.08962).
+
+#### BERT-Small
+
+Google. [Uncased BERT, L-4 H-512 A-8](https://huggingface.co/google/bert_uncased_L-4_H-512_A-8/tree/606e4d55252882ac25ba1f1d1a182075830f5a90), revision `606e4d5`, Apache-2.0. [Turc et al., 2019](https://arxiv.org/abs/1908.08962).
+
+#### MiniLM
+
+Wang et al. [MiniLM](https://arxiv.org/abs/2002.10957), 2020. We used the [nreimers uncased L6 H384 checkpoint](https://huggingface.co/nreimers/MiniLM-L6-H384-uncased/tree/3276f0fac9d818781d7a1327b3ff818fc4e643c0), revision `3276f0f`, MIT.
+
+#### Quick
+
+TinySecLM contributors. [Hashed word logistic regression](apps/ios/train_fast.py), trained from scratch on [MeAJOR](#meajor). No pretrained weights.
+
+#### Qwen 0.5B
+
+Qwen Team. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775), Apache-2.0. Proposed federated learning candidate only.
+
+### Training and validation datasets
+
+#### MeAJOR
+
+Cardoso, F., Vitorino, J., Mendes, P., Maia, E. and Praça, I. [MeAJOR: Merged email Assets from Joint Open-source Repositories](https://doi.org/10.5281/zenodo.18471483). Zenodo, v2.0, 2026, CC BY 4.0. [Processing and splits](docs/modal_validation.md#data-and-interpretation).
+
+#### Mishra-Soni
+
+Mishra, S. and Soni, D. [SMS Phishing Dataset for Machine Learning and Pattern Recognition](https://doi.org/10.17632/f45bkkt8pr.1). Mendeley Data, v1, 2022, CC BY 4.0. [Label mapping and exclusions](docs/research/bert_scale.md).
+
+### Evaluation sources
+
+#### Context challenge
+
+TinySecLM contributors. [Context challenge v1](docs/research/context_challenge.md), 36 synthetic pairs drafted with GPT-6 Luna and edited for this project. Validation only.
+
+#### Nazario
+
+José Nazario. [Phishing corpus](https://monkey.org/~jose/phishing/), 2021 mailbox. [Corpus notes](https://monkey.org/~jose/phishing/README.txt).
+
+#### SpamAssassin
+
+Apache SpamAssassin. [Public corpus](https://spamassassin.apache.org/old/publiccorpus/readme.html), February 2003 hard ham subset.
+
+#### UCI SMS
+
+Almeida, T. and Hidalgo, J. [SMS Spam Collection](https://doi.org/10.24432/C5CC84), UCI Machine Learning Repository, 2011. Legitimate messages only.
+
+#### NCSU
+
+Nahapetyan et al. [On SMS Phishing Tactics and Infrastructure](https://robocall.science/publication/sp24/), IEEE S&P 2024. [Dataset](https://github.com/wspr-ncsu/sms-phishing), pre-2023 subset.
+
+#### SmishX
+
+Wang et al. [Can You Walk Me Through It? Explainable SMS Phishing Detection using LLM-based Agents](https://www.usenix.org/conference/soups2025/presentation/wang), SOUPS 2025. [SmishX repository](https://github.com/yizhu-joy/SmishX).
+
+#### Finance
+
+Ahmed, A. R. and Islam, G. F. [Financial scams detection dataset](https://doi.org/10.17632/znsk27yk3h.1), Mendeley Data, v1, 2025.
+
+#### LoveFraud
+
+Faber, P. [LoveFraud02](https://doi.org/10.17632/kmhvb4x5d8.1), Mendeley Data, v1. Selected excerpts only.
+
+#### Puget Sound
+
+University of Puget Sound, The Phish Tank. Archived examples from [2020](https://blogs.pugetsound.edu/infosec/the-phish-tank/152), [2021](https://blogs.pugetsound.edu/infosec/the-phish-tank/351) and [2022](https://blogs.pugetsound.edu/infosec/the-phish-tank/774).

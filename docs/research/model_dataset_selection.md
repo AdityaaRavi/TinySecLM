@@ -2,13 +2,15 @@
 
 **Verified:** 2026-08-02. Desk research only: no weights or corpora were downloaded. Open weights are not necessarily open source; Apache-2.0 is an OSI-approved license and custom model terms are not.
 
+This is the original selection memo. See the [research results](../../README.md#research-results) for subsequent experiments and device measurements.
+
 ## Executive recommendation
 
-Primary: **Qwen/Qwen2.5-1.5B-Instruct** at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, fine-tuned first with QLoRA. The owner card documents a 1.54B instruction model, 32K context, JSON-output improvements and 29+ language support; the pinned repository uses Apache-2.0 ([card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), [license](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/LICENSE)).
+Primary: **[Qwen/Qwen2.5-1.5B-Instruct](../../README.md#qwen-15b)** at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, fine-tuned first with QLoRA. The owner card documents a 1.54B instruction model, 32K context, JSON-output improvements and 29+ language support; the pinned repository uses Apache-2.0 ([card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), [license](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/LICENSE)).
 
-Smaller deployment option: `Qwen/Qwen2.5-0.5B-Instruct` revision `7ae557604adf67be50417f59c2c2f167def9a775`. Higher-quality comparison: `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, **only after legal approval** because Hub metadata identifies a custom non-Apache license. This is research, not a claim that any model is safe or production-ready.
+Smaller deployment option: [`Qwen/Qwen2.5-0.5B-Instruct`](../../README.md#qwen-05b) revision `7ae557604adf67be50417f59c2c2f167def9a775`. Higher-quality comparison: `Qwen/Qwen2.5-3B-Instruct` revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, **only after legal approval** because Hub metadata identifies a custom non-Apache license. This is research, not a claim that any model is safe or production-ready.
 
-Usable public data is insufficient for a credible email/social-engineering SFT. UCI SMS Spam is licensed and helpful but old and SMS-only. Use it as a protected external SMS evaluation set, keep raw records out of Git, and create controlled synthetic train/validation data using the companion pack.
+Usable public data is insufficient for a credible email/social-engineering SFT. [UCI SMS Spam](../../README.md#uci-sms) is licensed and helpful but old and SMS-only. Use it as a protected external SMS evaluation set, keep raw records out of Git, and create controlled synthetic train/validation data using the companion pack.
 
 ## Assumptions and repository fit
 

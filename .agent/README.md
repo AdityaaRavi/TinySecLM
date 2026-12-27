@@ -18,5 +18,5 @@ Important paths:
 - Concrete inference models: `packages/inference/src/tinyseclm_inference/inference_model/`
 - API routes: `packages/api/src/tinyseclm_api/routes/`
 - Root commands: `Makefile`
-- Dataset integration guide: `README.md#adding-a-new-dataset`
+- Dataset integration guide: `.agent/skills/add-dataset.md`
 - Optional review personas: `.agent/subagents/`

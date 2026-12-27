@@ -13,11 +13,11 @@
 # MLX uses QLoRA when the model path is quantized. Do not point this at a GGUF
 # or Core ML deployment package: those are inference artifacts, not adapter
 # training bases.
-model: /Volumes/ml-datasets/tinyseclm/models-mlx/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306-4bit
+model: artifacts/models-mlx/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306-4bit
 train: true
 fine_tune_type: lora
 optimizer: adamw
-data: /Volumes/ml-datasets/tinyseclm/processed/meajor-v2-content-hash-lora-v2/mlx-lora-data
+data: artifacts/processed/meajor-v2-content-hash-lora-v2/mlx-lora-data
 seed: 42
 
 # Begin conservatively: this is a fixed-iteration pilot, not a production run.
@@ -33,8 +33,8 @@ grad_accumulation_steps: 8
 grad_checkpoint: true
 max_seq_length: 1024
 
-# Keep all learned and checkpoint artifacts on the external model drive.
-adapter_path: /Volumes/ml-datasets/tinyseclm/adapters/qwen2_5_1_5b_meajor_mlx_qlora_v1
+# Keep all learned and checkpoint artifacts in the ignored artifacts directory.
+adapter_path: artifacts/adapters/qwen2_5_1_5b_meajor_mlx_qlora_v1
 save_every: 100
 test: false
 test_batches: -1

@@ -1,8 +1,8 @@
 # Modal LoRA variation pilot
 
-This runs a small, controlled QLoRA sweep for the README's first next step.
-It uses the pinned `Qwen/Qwen2.5-1.5B-Instruct` checkpoint and the existing
-MeAJOR v2.0 content-hash train/validation split. The protected test partition
+This pilot compared five QLoRA configurations before the [larger validation run](modal_validation.md).
+It uses the pinned [`Qwen/Qwen2.5-1.5B-Instruct`](../README.md#qwen-15b) checkpoint and the existing
+[MeAJOR v2.0](../README.md#meajor) content-hash train/validation split. The protected test partition
 is never read, uploaded, or scored. Choose a winner on validation before any
 final test run.
 
@@ -56,7 +56,6 @@ explains the difference between usage and net spend caps.
 Use Python 3.11–3.13 and the repository's `uv` installation:
 
 ```sh
-cd /Volumes/Coding/TinySecLM
 uv sync --extra modal
 .venv/bin/modal setup
 ```
@@ -67,13 +66,12 @@ public, so this pilot does not need a Hugging Face API key.
 
 ## Run
 
-Use an output directory outside Git, such as the external data drive:
+Run from the repository root and use the Git-ignored local output directory:
 
 ```sh
-cd /Volumes/Coding/TinySecLM
 .venv/bin/modal run scripts/modal_lora.py \
-  --data-dir /Volumes/ml-datasets/tinyseclm/processed/meajor-v2-content-hash-lora-v2/mlx-lora-data \
-  --output-dir /Volumes/ml-datasets/tinyseclm/modal-lora-results
+  --data-dir artifacts/processed/meajor-v2-content-hash-lora-v2/mlx-lora-data \
+  --output-dir artifacts/modal-lora-results
 ```
 
 The launcher verifies the frozen manifest and source checksums before upload.
@@ -116,7 +114,7 @@ can retrieve the results directory:
 ```sh
 .venv/bin/modal volume ls tinyseclm-lora-results
 .venv/bin/modal volume get tinyseclm-lora-results /DATA_ID \
-  /Volumes/ml-datasets/tinyseclm/modal-lora-results/DATA_ID
+  artifacts/modal-lora-results/DATA_ID
 ```
 
 After confirming local copies, remove the sampled data and result Volumes from

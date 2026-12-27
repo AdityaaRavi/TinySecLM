@@ -25,3 +25,33 @@ runs/
 logs/
 *.eval
 .agents/skills/modal
+
+# Local model weights, datasets, adapters, and research results.
+/artifacts/
+
+# Keep developer signing material and manually transferred feedback private.
+*.mobileprovision
+*.p12
+*.p8
+*.xcresult/
+*.shortcut
+TinySecLM-feedback*.jsonl
+feedback.jsonl
+.env.*
+!.env.example
+.ipynb_checkpoints/
+
+# Keep exported weights out of Git even when copied outside artifacts/.
+*.safetensors
+*.gguf
+*.mlmodel
+*.mlpackage/
+*.mlmodelc/
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.bin
+*.tflite
+*.pkl

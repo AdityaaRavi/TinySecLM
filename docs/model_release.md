@@ -1,0 +1,21 @@
+# Model release plan
+
+The [Sustainable Use License v1.0](../LICENSE) covers TinySecLM's own source and documentation. It is source available, with limits on commercial redistribution. It does not replace upstream licenses or grant rights to other people's messages. No TinySecLM weights are distributed here. This is a release checklist, not legal clearance.
+
+## Proposed artifacts
+
+| Family                                                                        | Upstream terms                          | Recommended packaging if cleared                                                                                                                                     |
+| ----------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Qwen2.5-1.5B-Instruct](../README.md#qwen-15b)                                | Apache-2.0                              | Publish the selected attention adapter separately from the NF4-derived Q6_K GGUF. Record exact base, tokenizer, merge and prompt. Use Apache-2.0 for these releases. |
+| [BERT-Mini](../README.md#bert-mini) and [BERT-Small](../README.md#bert-small) | Apache-2.0                              | Use Apache-2.0. Distinguish fine-tuned weights, research INT8 tensors and the Core ML conversion. Include vocabulary terms.                                          |
+| [MiniLM](../README.md#minilm)                                                 | MIT on the specific nreimers checkpoint | Retain MIT and the applicable original notices. Check tokenizer and vocabulary provenance separately.                                                                |
+| [Quick](../README.md#quick)                                                   | Trained from scratch                    | Select a separate weight license only after reviewing training rights and memorization risk.                                                                         |
+| [Qwen2.5-0.5B-Instruct](../README.md#qwen-05b)                                | Apache-2.0                              | Planned experiment only. Recheck the chosen revision before distribution.                                                                                            |
+
+These are conservative choices. [Apache 2.0 section 4](https://www.apache.org/licenses/LICENSE-2.0#redistribution) requires a license copy, notices of changes and retention of applicable attribution and NOTICE material. It permits additional terms under conditions. [MIT](https://opensource.org/license/mit) requires preservation of the copyright and permission notice. Inspect the exact checkpoint files and upstream revisions before publishing. A model card tag alone is insufficient. Review runtime and conversion dependencies separately if bundling a client.
+
+## Distribution and checks
+
+1. Start with private, versioned repositories on the [Hugging Face Hub](https://huggingface.co/docs/hub/models). Use a separate [model card](https://huggingface.co/docs/hub/model-cards) per artifact family. Include base revision, license files, SHA-256 checksums, preprocessing, splits, evaluation tables, failure cases, hardware and usage examples. Consider a [Zenodo](https://zenodo.org/) archive for a fixed research release with a DOI after clearance.
+2. Verify [MeAJOR](../README.md#meajor) and [Mishra–Soni](../README.md#mishra-soni) attribution, original content rights, changes and permitted use. Both records list CC BY 4.0. See the [attribution conditions](https://creativecommons.org/licenses/by/4.0/). Check teacher and dataset terms separately for distilled models. Keep evaluation-only sources out of training. Omit raw messages, participant exports, predictions with text, access tokens and training logs.
+3. Test for memorized identifiers and examples, document exclusions and evaluate on a fresh holdout after selection. Confirm that a clean environment reproduces the intended artifact's behavior. Keep release private when permission or safety questions remain. A downloadable model, including a small adapter, may retain information from training.

@@ -6,7 +6,7 @@ Use for a new public or internal dataset boundary. First obtain its schema, auth
 
 ## Likely files
 
-`packages/datasets/.../adapters/`, `registry.py`, `data/fixtures/`, adapter tests, and the README.
+`packages/datasets/.../adapters/`, `registry.py`, `data/examples/`, adapter tests, and the README.
 
 ## Procedure
 
