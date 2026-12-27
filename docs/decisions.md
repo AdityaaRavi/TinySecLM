@@ -91,7 +91,7 @@ Reproduce the final two diagnostics with `.venv/bin/python scripts/joint_startup
 
 ## 005 · Keep deep review available on iPhone
 
-The [historical study](research/historical.md) shows substantial source sensitivity and a particularly strong digit cue in SMS. Keep the three classifiers manually selectable. Avoid automatic clearance, and benchmark real, independent transactional texts before considering a default. The preview extension and Message Filter use [Quick](../README.md#quick). The Share Sheet shortcut runs Qwen in the main app, including on local-only builds. See the [device build procedure](../apps/ios/README.md).
+The [historical study](research/historical.md) shows substantial source sensitivity and a particularly strong digit cue in SMS. Keep the three classifiers manually selectable. Avoid automatic clearance, and benchmark real, independent transactional texts before considering a default. The preview extension and Message Filter initially used [Quick](../README.md#quick). See [the BERT-Small trial](#sms-filter-timing) for the current beta. The Share Sheet shortcut runs Qwen in the main app, including on local-only builds. See the [device build procedure](../apps/ios/README.md).
 
 Release build on iPhone 16, iOS 27.2.1. In the three-model trial each classifier handled 15 fixed foreground probes (two short texts and a repeated planning paragraph). Timings cover prediction including tokenization and any model setup, excluding UI launch and rendering. The table shows the first request, median of two explicit reloads, eight warm short requests and four warm longer ones. Quick keeps static weights, so reload does not apply.
 
@@ -109,11 +109,11 @@ Core ML uses a separate symmetric INT8 conversion from the joint FP32 weights wi
 
 In the [frozen transfer study](research/scam_transfer.md), Qwen caught 143/149 digit-free [financial scams](../README.md#finance) while BERT-Small caught 73. On the same financial cohort Qwen raised 45 false alarms versus 25 for BERT. Neither caught any of three short [university impersonation openings](../README.md#puget-sound) with sender metadata removed. The larger model can help identify missed cases but can also teach the smaller model to flag ordinary transactions. Keep source labels and independently adjudicate disagreements before any distillation. Reserve these examples for validation. Seek a separate campaign-disjoint training collection of verified notifications, number-free payment demands and impersonation sequences.
 
-The Share extension remains a Quick preview. Its earlier input path handled only direct strings and URLs and could stop at the first unsupported item. Decode text data and attributed strings, allow paste and retry, and offer an explicit two-minute device-local clipboard transfer. The app's current signing profile lacks cross-process review storage. Avoid loading the much larger Core ML or Qwen runtimes inside the extension until its memory budget is measured.
+The first Share extension used Quick. Its earlier input path handled only direct strings and URLs and could stop at the first unsupported item. Decode text data and attributed strings, allow paste and retry, and offer an explicit two-minute device-local clipboard transfer. The app's current signing profile lacks cross-process review storage. Avoid loading the much larger Core ML or Qwen runtimes inside the extension until its memory budget is measured.
 
 ## 007 · Explicit shares run in the foreground
 
-[Apple DTS](https://developer.apple.com/forums/thread/779644) rules out directly launching the containing app from a Share extension using public APIs. Use a signed [Share Sheet shortcut](https://support.apple.com/guide/shortcuts/launch-a-shortcut-from-another-app-apd163eb9f95/ios) with a foreground App Intent. Pass a string in memory, require authentication, switch to Check and run the on-device Qwen classifier even if Quick was selected. Keep incoming text out of URLs, clipboard and persistent reviews by default. The user controls shortcut installation and sharing permission. Open the signed installer from the app bundle. Keep review storage in Application Support. The separate extension offers Quick on explicit request only. The SMS filter is unchanged.
+[Apple DTS](https://developer.apple.com/forums/thread/779644) rules out directly launching the containing app from a Share extension using public APIs. Use a signed [Share Sheet shortcut](https://support.apple.com/guide/shortcuts/launch-a-shortcut-from-another-app-apd163eb9f95/ios) with a foreground App Intent. Pass a string in memory, require authentication, switch to Check and run the on-device Qwen classifier even if Quick was selected. Keep incoming text out of URLs, clipboard and persistent reviews by default. The user controls shortcut installation and sharing permission. Open the signed installer from the app bundle. Keep review storage in Application Support. At this stage the Share and SMS extensions both used Quick.
 
 ## 008 · Local feedback for the iPhone beta
 
@@ -156,4 +156,28 @@ Each of three processes ran the synthetic rent and gift card request, a locked-o
 
 A separate extension-safe Simulator harness ran the same six inputs and returned the no-action response on every failure. Neither harness received an SMS from Messages. The live [IdentityLookup](https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering) timeout and memory limits remain unverified. No private SMS was used. Local logs and synthetic predictions are under `artifacts/sms05/`.
 
-Before replacing Quick, fine-tune a candidate, validate its false alarms and context sensitivity, then measure it under actual extension constraints with a controlled unknown-sender SMS.
+I ruled out the stock 0.5B model for incoming SMS. I next tested the existing jointly fine-tuned encoder.
+
+## 011 · Try CPU-only BERT-Small in the SMS filter
+
+The beta now uses the jointly trained BERT-Small for incoming SMS, Share previews and the default manual check. Quick remains a manual baseline. The Share Sheet shortcut still opens Qwen. Both extensions include their own 28 MiB compiled model and vocabulary, without Qwen, llama.cpp or Quick. The filter has no review store. It requests an advisory alert with a masked sender and model revision, and returns `.none` regardless of the decision. Older alerts without a model field remain attributed to Quick.
+
+### SMS filter timing
+
+I ran optimized Swift in isolated XCTest processes on an iPhone 16 using Xcode 26.6. Starting from `d8a81a6` with the SMS changes, I used the same [joint checkpoint](#reproduction), [Core ML INT8 conversion](../apps/ios/README.md#joint-bert-small-and-device-timing), uncased vocabulary and 256-token graph. No new training, prompt, generation, random sampling or protected data. The SHA-256 hashes are `9ac7836425d165d27c60ecb92e690b362fc62006b6f90a463966c4ed0389e9b9` for the package weights and `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3` for the vocabulary.
+
+| Path                                        | Fresh processes | First check in each process (ms) | Peak physical footprint (MiB) |
+| ------------------------------------------- | --------------: | -------------------------------- | ----------------------------: |
+| Core ML default, prediction only            |               1 | 2,683                            |                           850 |
+| CPU only, prediction only                   |               3 | 156, 102, 93                     |                         24–25 |
+| CPU only, filter including warning creation |               3 | 231, 126, 164                    |                            25 |
+
+The first two rows start with the rent and gift card example. The third starts with the synthetic bank warning from [the live test procedure](../apps/ios/README.md#testing-the-sms-filter). All 42 filter checks returned within our one-second budget. The remaining 39 checks had a median of 3.66 ms and maximum of 5.32 ms. Whole-process physical footprint started at 12–13 MiB. Peak resident size including mapped pages was 181–182 MiB in the filter runs. OS caches were left intact.
+
+To repeat, run [the filter tests](../apps/ios/Tests/PhoneTests.swift) with the local build inputs. For the isolated timings, compile only the two shared filter sources into an optimized XCTest runner, resolve both resources from the test bundle, call `SMSFilterCheck.run` with a synthetic sender and acknowledge notifications immediately. Measure system uptime through completion and sample `TASK_VM_INFO` after each call. Run the bank sample followed by the rent request, keys request, password sample, both payment-01 messages, rent again, bank again, parcel fee, prize link, verification code, milk request, prize phone call and 254 repetitions of “one”. The isolated runner, exact stimuli and logs are local under `artifacts/smsbert/` (`Bench.swift`, `Baseline.txt`, `filter1.log` through `filter3.log`).
+
+The timer is my engineering choice. These tests exclude launch by Messages and notification delivery. They do not establish [IdentityLookup](https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering) limits or live reliability. The simulator separately exercised the Share extension and in-app alert. A controlled unknown-sender SMS is still needed.
+
+### Detection limits
+
+This is a runtime trial. BERT-Small flagged the bank link but missed the rent gift card request and the original password sample. The demo now uses the bank link so the warning path can be exercised. On [historical legitimate texts](research/historical.md), the research INT8 model flagged 2/132 versus Quick’s 81/132. On [SmishX](research/scam_transfer.md) it flagged 50/69 legitimate messages. The research and Core ML exports can disagree. I will evaluate false alarms and misses separately during the beta.

@@ -17,6 +17,15 @@ jobs:
       artifact: ${{ steps.artifact.outcome }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Reject tracked files covered by repository ignore rules
+        run: |
+          ignored=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)
+          if [[ -n "$ignored" ]]; then
+            echo "::error::Tracked files match .gitignore. Check for weights, feedback exports, signing files or local secrets."
+            exit 1
+          fi
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.11.29"

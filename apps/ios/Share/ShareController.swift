@@ -36,18 +36,18 @@ struct SharedCheck: View {
     }
     do {
       row = try await measureScan(
-        text, source: "Share", name: WordClassifier.title,
-        classifier: WordClassifier())
+        text, source: "Share", name: JointBertClassifier.title,
+        classifier: JointBertClassifier.shared)
     } catch PhoneScanFailure.invalid {
       errorText =
-        "Quick needs English letters or digits. Edit the text or copy it for another model."
+        "BERT-Small could not classify this input. Edit the text or copy it for another model."
     } catch { errorText = error.localizedDescription }
   }
 
   var body: some View {
     NavigationStack {
       Form {
-        Section("Quick preview") {
+        Section("BERT-Small preview") {
           Text(
             "For Qwen, close this preview and choose Check with TinySecLM in the Share Sheet actions. Setup is in TinySecLM → Settings."
           ).font(.footnote)
@@ -67,7 +67,7 @@ struct SharedCheck: View {
             ProgressView("Checking on device")
           } else {
             if !errorText.isEmpty { Text(errorText) }
-            Button("Check with Quick") { Task { await check() } }
+            Button("Check with BERT-Small") { Task { await check() } }
               .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           }
         }
@@ -81,7 +81,7 @@ struct SharedCheck: View {
               .footnote)
           #endif
         }
-        Section("Try BERT-Small or Qwen") {
+        Section("Try Qwen") {
           Button(copied ? "Copied for 2 minutes" : "Copy text for TinySecLM") {
             UIPasteboard.general.setItems(
               [[UTType.plainText.identifier: text]],

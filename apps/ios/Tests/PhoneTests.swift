@@ -40,7 +40,8 @@ final class PhoneTests: XCTestCase {
   }
   @MainActor func testActionPersistence() throws {
     let inbox = ReviewInbox()
-    let request = PhoneAlerts.request(id: UUID(), sender: "15555550123")
+    let request = PhoneAlerts.request(
+      id: UUID(), sender: "15555550123", revision: JointBertClassifier.revision)
     inbox.handle(request, action: PhoneAlerts.falseAlarm)
     let row = try XCTUnwrap(ReviewFiles.all().first { $0.id.uuidString == request.identifier })
     defer { inbox.remove(row) }
@@ -93,19 +94,104 @@ final class PhoneTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
   }
 
-  func testWarningPreview() throws {
-    XCTAssertNil(PhoneAlerts.warning(for: nil, sender: nil))
-    XCTAssertNil(PhoneAlerts.warning(for: "   ", sender: nil))
-    let request = try XCTUnwrap(
-      PhoneAlerts.warning(for: PhoneAlerts.sampleMessage, sender: "5550100", demo: true))
-    XCTAssertEqual(PhoneReview.from(request)?.source, "Sample")
-    XCTAssertFalse(request.content.body.contains(PhoneAlerts.sampleMessage))
+  func testWarningPreview() async throws {
+    for text in [
+      nil, "   ", "Can you get some milk on your way home?", String(repeating: "one ", count: 255),
+      String(repeating: "a", count: 8193),
+    ] {
+      let warning = await PhoneAlerts.warningRevision(for: text)
+      XCTAssertNil(warning)
+    }
+    let revision = await PhoneAlerts.warningRevision(for: PhoneAlerts.smsSample)
+    let request = PhoneAlerts.request(
+      id: UUID(), sender: "5550100", revision: try XCTUnwrap(revision), demo: true)
+    let review = try XCTUnwrap(PhoneReview.from(request))
+    XCTAssertEqual(review.source, "Sample")
+    XCTAssertEqual(review.model, "BERT-Small")
+    XCTAssertEqual(review.revision, JointBertClassifier.revision)
+    XCTAssertFalse(request.content.body.contains(PhoneAlerts.smsSample))
     XCTAssertFalse(request.content.body.contains("5550100"))
     XCTAssertTrue(request.content.body.contains("0100"))
+    XCTAssertEqual(
+      Set(request.content.userInfo.keys), ["sms", "demo", "suffix", "time", "model", "revision"])
+  }
+
+  func testLegacyAlert() throws {
+    let content = UNMutableNotificationContent()
+    content.categoryIdentifier = PhoneAlerts.category
+    content.userInfo = ["sms": true, "time": 1234.0]
+    let request = UNNotificationRequest(
+      identifier: UUID().uuidString, content: content, trigger: nil)
+    XCTAssertEqual(PhoneReview.from(request)?.model, "Quick · Word model")
+  }
+
+  func testFilterDeadlineAndFailures() async {
+    struct SMSProbeClassifier: PhoneClassifierInterface {
+      var delayed: Bool
+      func predict(_ text: String) async throws -> PhoneDecision {
+        if !delayed { throw PhoneScanFailure.unavailable }
+        try? await Task.sleep(for: .seconds(1))
+        return PhoneDecision(flagged: true, version: "test")
+      }
+    }
+    for delayed in [true, false] {
+      let done = expectation(description: "Complete without warning")
+      done.assertForOverFulfill = true
+      SMSFilterCheck.run(
+        text: PhoneAlerts.smsSample, sender: nil,
+        classifier: SMSProbeClassifier(delayed: delayed), budget: .milliseconds(40),
+        notify: { _, _ in XCTFail("Late or failed prediction should not notify") }
+      ) { done.fulfill() }
+      await fulfillment(of: [done], timeout: 0.5)
+    }
+  }
+
+  func testSMSFilterDecisions() async throws {
+    let samples = [
+      (PhoneAlerts.smsSample, true),
+      ("Can you get some milk on your way home?", false),
+      ("Your verification code is 123456. Do not share this code.", false),
+      ("", false),
+    ]
+    for (text, expected) in samples {
+      let done = expectation(description: "Respond once")
+      done.assertForOverFulfill = true
+      var warned = false
+      SMSFilterCheck.run(
+        text: text, sender: "5550100",
+        notify: { request, finish in
+          warned = true
+          XCTAssertEqual(PhoneReview.from(request)?.source, "SMS •••• 0100")
+          finish()
+        }
+      ) {
+        XCTAssertEqual(warned, expected)
+        done.fulfill()
+      }
+      await fulfillment(of: [done], timeout: 2)
+    }
+  }
+
+  func testFilterNotificationTimeout() async throws {
+    _ = try await JointBertClassifier.shared.predict(PhoneAlerts.smsSample)
+    let warned = expectation(description: "Alert requested")
+    let done = expectation(description: "Complete once even if the notification callback is late")
+    done.assertForOverFulfill = true
+    SMSFilterCheck.run(
+      text: PhoneAlerts.smsSample, sender: "5550100", budget: .milliseconds(300),
+      notify: { request, finish in
+        XCTAssertEqual(PhoneReview.from(request)?.model, "BERT-Small")
+        warned.fulfill()
+        DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(500)) { finish() }
+      }
+    ) { done.fulfill() }
+    await fulfillment(of: [warned, done], timeout: 0.45, enforceOrder: true)
+    try await Task.sleep(for: .milliseconds(350))
   }
 
   func testAlert() throws {
-    let request = PhoneAlerts.request(id: UUID(), sender: "15555550123")
+    let request = PhoneAlerts.request(
+      id: UUID(), sender: "15555550123", revision: JointBertClassifier.revision)
     let review = try XCTUnwrap(PhoneReview.from(request))
     XCTAssertEqual(review.source, "SMS •••• 0123")
     XCTAssertNil(review.text)

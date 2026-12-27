@@ -52,6 +52,7 @@ struct PhoneWordPiece {
 actor JointBertClassifier: PhoneClassifierInterface {
   static let shared = JointBertClassifier()
   static let title = "BERT-Small"
+  static let revision = "joint-v1/small/coreml-int8-v1"
   private var cached: (MLModel, PhoneWordPiece)?
   func unload() { cached = nil }
 
@@ -60,13 +61,18 @@ actor JointBertClassifier: PhoneClassifierInterface {
       guard let url = Bundle.main.url(forResource: "JointSmall", withExtension: "mlmodelc"),
         let vocab = Bundle.main.url(forResource: "vocab", withExtension: "txt")
       else { throw PhoneScanFailure.unavailable }
+      // Avoid accelerator specialization and its large first-use memory spike.
+      let config = MLModelConfiguration()
+      config.computeUnits = .cpuOnly
       cached = (
-        try MLModel(contentsOf: url, configuration: MLModelConfiguration()),
+        try MLModel(contentsOf: url, configuration: config),
         PhoneWordPiece(try String(contentsOf: vocab, encoding: .utf8))
       )
     }
     guard let (model, tokenizer) = cached else { throw PhoneScanFailure.unavailable }
+    try Task.checkCancellation()
     let ids = try tokenizer.encode(text)
+    guard ids.count > 2 else { throw PhoneScanFailure.invalid }
     let array = try MLMultiArray(shape: [1, 256], dataType: .int32)
     for i in 0..<256 { array[i] = NSNumber(value: i < ids.count ? ids[i] : 0) }
     let input = try MLDictionaryFeatureProvider(dictionary: ["ids": array])
@@ -76,6 +82,6 @@ actor JointBertClassifier: PhoneClassifierInterface {
     else { throw PhoneScanFailure.invalid }
     return PhoneDecision(
       flagged: scores[1].doubleValue >= scores[0].doubleValue,
-      version: "joint-v1/small/coreml-int8-v1")
+      version: Self.revision)
   }
 }

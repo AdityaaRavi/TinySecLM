@@ -12,11 +12,12 @@ app = nil
   t = p.new_target(main ? :application : ui ? :ui_test_bundle : tests ? :unit_test_bundle : :app_extension, name, :ios, '17.0')
   app = t if main
   paths = Dir["#{dir}/*.swift"]
-  paths += name == 'Filter' ? ['Shared/Decision.swift'] : Dir['Shared/*.swift'] unless tests
+  paths += name == 'Filter' ? ['Shared/Decision.swift', 'Shared/JointBert.swift'] : Dir['Shared/*.swift'] unless tests
   paths.each { |f| t.add_file_references([group.find_file_by_path(f) || group.new_file(f)]) }
-  resources = tests ? [] : ['../../artifacts/ios-model/fast.bin']
+  resources = tests ? [] : ['../../artifacts/ios-model/JointSmall.mlpackage', '../../artifacts/joint-v1/small/vocab.txt']
   if main
-    resources += ['../../artifacts/ios-model/JointSmall.mlpackage', '../../artifacts/joint-v1/small/vocab.txt']
+    resources << 'App/Assets.xcassets'
+    resources << '../../artifacts/ios-model/fast.bin'
     resources << '../../artifacts/ios-model/Check with TinySecLM.shortcut'
     resources += Dir['../../artifacts/models/*Q6_K_v1/{*.gguf,LICENSE.base-model}'] + ['../../configs/prompts/phishing_binary_v1.txt']
     fw = group.new_file('../../artifacts/ios/build-apple/llama.xcframework')
@@ -59,6 +60,8 @@ app = nil
     b['CODE_SIGN_ENTITLEMENTS']='Shared/Group.entitlements' if main || name=='Share'
     b['LD_RUNPATH_SEARCH_PATHS']='$(inherited) @executable_path/Frameworks'
     if main
+      b['ASSETCATALOG_COMPILER_APPICON_NAME']='AppIcon'
+      b.delete('ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME')
       b['INFOPLIST_KEY_UILaunchScreen_Generation']='YES'
       b['INFOPLIST_KEY_UIApplicationSceneManifest_Generation']='YES'
       b['ENABLE_TESTABILITY']='YES' if c.name=='Debug'

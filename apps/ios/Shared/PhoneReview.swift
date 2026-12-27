@@ -37,7 +37,9 @@ struct PhoneReview: Codable, Identifiable {
     let source =
       info["demo"] as? Bool == true ? "Sample" : (suffix.isEmpty ? "SMS" : "SMS •••• " + suffix)
     return Self(
-      id: id, date: Date(timeIntervalSince1970: time), source: source, model: WordClassifier.title,
-      revision: WordClassifier.version, flagged: true)
+      id: id, date: Date(timeIntervalSince1970: time), source: source,
+      // Earlier builds did not include classifier metadata in the alert.
+      model: info["model"] as? String ?? "Quick · Word model",
+      revision: info["revision"] as? String ?? "legacy-unknown", flagged: true)
   }
 }

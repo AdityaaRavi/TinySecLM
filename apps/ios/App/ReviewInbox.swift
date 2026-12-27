@@ -70,12 +70,12 @@ import UserNotifications
         return
       }
       guard
-        let request = PhoneAlerts.warning(
-          for: PhoneAlerts.sampleMessage, sender: "5550100", demo: true)
+        let revision = await PhoneAlerts.warningRevision(for: PhoneAlerts.smsSample)
       else {
-        errorText = "Quick did not produce a warning for the sample."
+        errorText = "BERT-Small did not produce a warning for the sample."
         return
       }
+      let request = PhoneAlerts.request(id: UUID(), sender: "5550100", revision: revision, demo: true)
       if let row = PhoneReview.from(request) { save(row) }
       try await center.add(request)
     } catch { errorText = error.localizedDescription }

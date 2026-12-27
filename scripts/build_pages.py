@@ -79,6 +79,7 @@ NOTES = (
     "docs/research/context_challenge.md",
     "docs/research/federated_learning.md",
     "docs/research/scam_transfer.md",
+    "docs/research/sms_filter.md",
 )
 
 
@@ -131,7 +132,9 @@ def render_notes() -> None:
         html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{title} · TinySecLM</title><link rel="stylesheet" href="style.css">
-        <header class="wrap"><a class="brand" href="index.html">← TinySecLM</a>
+        <link rel="icon" href="fish.png" type="image/png">
+        <header class="wrap"><a class="brand" href="index.html" aria-label="TinySecLM home">
+        <img src="fish.png" width="48" height="48" alt="">TinySecLM</a>
         <a href="README.html#citations">Citations</a></header>
         <main class="wrap study">{body}</main></html>"""
         (OUT / note_url(source)).write_text(html)
@@ -162,7 +165,7 @@ def build() -> None:
         if page.count(marker) != 1:
             raise ValueError(f"Expected one {key} slot")
         page = page.replace(marker, markup)
-    assets = [SITE / "style.css", SITE / "catch.png"]
+    assets = [SITE / "style.css", SITE / "catch.png", SITE / "fish.png"]
     for name in ("archivo", "ibm-plex-mono", "instrument-serif"):
         assets.extend(SITE / "fonts" / (name + suffix) for suffix in (".woff2", "-LICENSE.txt"))
     assets.extend(ROOT / f"docs/pics/ios-{step}.png" for step in ("share", "check", "sms"))

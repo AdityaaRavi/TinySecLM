@@ -73,10 +73,15 @@ footer a {
   text-decoration: none;
 }
 .brand {
-  gap: 10px;
+  gap: 4px;
   font-size: 27px;
   font-weight: 800;
   letter-spacing: -1.6px;
+}
+.brand img {
+  width: 1.8em;
+  height: auto;
+  margin: -0.15em 0 -0.15em -0.22em;
 }
 .ref,
 .tag,
@@ -145,6 +150,9 @@ h2 {
   word-spacing: 0.06em;
   letter-spacing: -0.063em;
   font-weight: 670;
+}
+.intro h1 {
+  text-wrap: balance;
 }
 .study em {
   font-family: Instrument, Georgia, serif;
@@ -485,9 +493,6 @@ footer {
   }
   .brand {
     font-size: 23px;
-  }
-  .brand svg {
-    width: 30px;
   }
   nav {
     order: 3;

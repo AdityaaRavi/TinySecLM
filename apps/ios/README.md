@@ -1,6 +1,6 @@
 # TinySecLM for iPhone
 
-The native research client runs [Quick](../../README.md#quick), [BERT-Small](../../README.md#bert-small) and [Qwen2.5-1.5B-Instruct](../../README.md#qwen-15b) on the device. It uses neither the web API nor a hosted model. You can select a model in Check, request a second opinion from the Share Sheet or test an advisory SMS warning.
+The native research client runs [Quick](../../README.md#quick), [BERT-Small](../../README.md#bert-small) and [Qwen2.5-1.5B-Instruct](../../README.md#qwen-15b) on the device. It uses neither the web API nor a hosted model. Check defaults to BERT-Small. Quick is available for manual comparisons only.
 
 <p align="center">
   <img src="../../docs/pics/ios-share.png" width="30%" alt="Safari sharing a synthetic example from a local webpage via Check with TinySecLM">
@@ -12,10 +12,22 @@ The native research client runs [Quick](../../README.md#quick), [BERT-Small](../
 
 1. In TinySecLM open **Settings → Add Share Sheet shortcut → Add Shortcut** once.
 2. Select text in a compatible app, tap **Share**, then look below the app icons for **Check with TinySecLM**. Allow sharing if prompted. The shortcut brings the main app forward, selects Qwen and runs a check. Select the email body when possible. A shared link provides only its URL.
-3. The **TinySecLM icon** in the app row opens the Quick extension instead. It accepts text, attributed text, RTF and web URLs. Edit or paste missing content before checking. The optional Copy action replaces the local clipboard for up to two minutes. With local-only signing, the extension preview and its ratings are temporary.
-4. For the SMS demo, use **Settings → Enable and send sample alert**. This checks a synthetic account warning with the same Quick decision code as the extension, then requests a local notification. The simulator does not establish live SMS delivery.
+3. The **TinySecLM icon** in the app row opens the BERT-Small preview instead. It accepts text, attributed text, RTF and web URLs. Edit or paste missing content before checking. The optional Copy action replaces the local clipboard for up to two minutes. With local-only signing, the extension preview and its ratings are temporary.
+4. For the SMS demo, use **Settings → Enable and send sample alert**. This checks a synthetic account warning with the same BERT-Small decision code as the extension, then requests a local notification. The simulator does not establish live SMS delivery.
 
 On a device, enable the filter under **Settings → Apps → Messages**. The [filter](Filter/FilterController.swift) handles eligible unknown-sender queries, returns `.none` even on errors, and never stores the body. A warning includes at most the last four sender digits. iOS may suppress it. The app imports delivered alerts and supports corrections. Clearing an alert before import can lose it. The filter cannot see iMessage, email or message-open events. See [Apple’s filtering API](https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering).
+
+### Testing the SMS filter
+
+The [CPU-only benchmark](../../docs/decisions.md#sms-filter-timing) motivated a one-second response budget for this beta. The timer includes notification submission. If prediction finishes late, the extension skips the alert. It also skips empty input, messages over 8,192 UTF-8 bytes or 254 WordPieces, and inference errors. It never falls back to Quick or sends the text off-device. A missing alert tells you nothing about the safety of the message.
+
+To test live delivery, authorize notifications with the sample above and select TinySecLM as the active filter. Use a separate number outside Contacts to send the following synthetic carrier SMS. Avoid iMessage and RCS for this check.
+
+```text
+Your bank account is locked. Verify immediately at https://example.invalid/secure
+```
+
+Look for **Possible phishing** with the sender’s last four digits. **Sample warning** comes from the in-app demo. Also try a benign control such as “Can you get some milk on your way home?” and confirm both messages arrive. An absent banner alone cannot distinguish an ineligible sender, a failed check or a suppressed notification.
 
 ## Collecting real examples offline
 
@@ -91,6 +103,6 @@ xcodebuild -project apps/ios/TinySecLM.xcodeproj -scheme TinySecLM \
 
 For hardware, sign all three executable targets with one team. Without App Groups, set `CODE_SIGN_ENTITLEMENTS` empty and add `LOCAL_REVIEWS` to Active Compilation Conditions for the app and extensions. This uses app-local Application Support. With App Groups, provision `group.<your base identifier>` for the app and Share extension. The preview can then save to shared review storage. Switching modes does not migrate history. Installation alone enables neither filter nor notifications.
 
-The [app entry point](App/TinySecLMApp.swift) manages lifecycle, the [intent](App/CheckSharedMessageIntent.swift) queues shared text in memory, [PhoneHome](App/PhoneHome.swift) presents checks, and [ReviewInbox](App/ReviewInbox.swift) handles local alerts and reviews. [ReviewFiles](Shared/ReviewFiles.swift) stores records privately and [PhoneFeedbackTransfer](App/PhoneFeedbackTransfer.swift) prepares the explicit snapshot. The filter builds with only [Decision.swift](Shared/Decision.swift) from Shared. The optional project generator `project.rb` uses xcodeproj 1.27.0 and regenerates project IDs.
+The [app entry point](App/TinySecLMApp.swift) manages lifecycle, the [intent](App/CheckSharedMessageIntent.swift) queues shared text in memory, [PhoneHome](App/PhoneHome.swift) presents checks, and [ReviewInbox](App/ReviewInbox.swift) handles local alerts and reviews. [ReviewFiles](Shared/ReviewFiles.swift) stores records privately and [PhoneFeedbackTransfer](App/PhoneFeedbackTransfer.swift) prepares the explicit snapshot. The filter uses only [Decision.swift](Shared/Decision.swift) and [JointBert.swift](Shared/JointBert.swift) from Shared. Both extensions bundle the compiled Core ML model and vocabulary. Only the main app includes Quick and Qwen. The optional project generator `project.rb` uses xcodeproj 1.27.0 and regenerates project IDs.
 
 [Physical-device measurements](../../docs/decisions.md#share-sheet-timing) use a release build. Simulator timing is CPU-only and can be much slower.

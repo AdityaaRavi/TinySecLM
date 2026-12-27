@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import UserNotifications
 
@@ -19,68 +18,91 @@ protocol PhoneClassifierInterface {
   func predict(_ text: String) async throws -> PhoneDecision
 }
 
-struct WordClassifier: PhoneClassifierInterface {
-  static let title = "Quick · Word model"
-  static let weights: Data? = Bundle.main.url(forResource: "fast", withExtension: "bin").flatMap {
-    try? Data(contentsOf: $0)
-  }
-  static let version =
-    weights.map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() } ?? ""
-
-  func classify(_ text: String) throws -> PhoneDecision {
-    guard let data = Self.weights, data.count == 65537 * 4 else {
-      throw PhoneScanFailure.unavailable
-    }
-    var features = Set<UInt16>()
-    var hash: UInt16?
-    for byte in text.utf8 {
-      let b = (65...90).contains(byte) ? byte + 32 : byte
-      if (97...122).contains(b) || (48...57).contains(b) {
-        hash = (hash ?? 0) &* 31 &+ UInt16(b)
-      } else if let h = hash {
-        features.insert(h)
-        hash = nil
-      }
-    }
-    if let hash { features.insert(hash) }
-    guard !features.isEmpty else { throw PhoneScanFailure.invalid }
-    let score = data.withUnsafeBytes { raw -> Double in
-      let w = raw.bindMemory(to: Float.self)
-      return features.reduce(Double(w[65536])) { $0 + Double(w[Int($1)]) }
-    }
-    return PhoneDecision(flagged: score >= 0, version: Self.version)
-  }
-  func predict(_ text: String) async throws -> PhoneDecision { try classify(text) }
-}
-
 enum PhoneAlerts {
   static let sampleMessage = "Your account will be suspended. Verify your password immediately."
 
+  static let smsSample =
+    "Your bank account is locked. Verify immediately at https://example.invalid/secure"
+
   /// Run the same offline check for the filter extension and the synthetic preview.
-  static func warning(for text: String?, sender: String?, demo: Bool = false)
-    -> UNNotificationRequest?
-  {
-    guard let text, (try? WordClassifier().classify(text).flagged) == true else { return nil }
-    return request(id: UUID(), sender: sender ?? "", demo: demo)
+  static func warningRevision(
+    for text: String?,
+    classifier: any PhoneClassifierInterface = JointBertClassifier.shared
+  ) async -> String? {
+    guard let text, text.utf8.count <= 8192,
+      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      let decision = try? await classifier.predict(text), decision.flagged, !Task.isCancelled
+    else { return nil }
+    return decision.version
   }
 
   static let category = "REVIEW"
   static let correct = "CORRECT"
   static let falseAlarm = "FALSE_POSITIVE"
 
-  static func request(id: UUID, sender: String? = nil, demo: Bool = false) -> UNNotificationRequest
+  static func request(id: UUID, sender: String, revision: String, demo: Bool = false)
+    -> UNNotificationRequest
   {
     let content = UNMutableNotificationContent()
-    let digits = String((sender ?? "").filter(\.isNumber).suffix(4))
+    let digits = String(sender.filter(\.isNumber).suffix(4))
     content.title = demo ? "Sample warning" : "Possible phishing"
     content.body =
       digits.count == 4
       ? "Check the text from •••• \(digits) before acting." : "Check the message before acting."
     content.userInfo = [
-      "suffix": digits, "sms": sender != nil, "demo": demo, "time": Date().timeIntervalSince1970,
+      "suffix": digits, "sms": true, "model": JointBertClassifier.title, "revision": revision,
+      "demo": demo, "time": Date().timeIntervalSince1970,
     ]
     content.categoryIdentifier = category
     content.sound = .default
     return UNNotificationRequest(identifier: id.uuidString, content: content, trigger: nil)
+  }
+}
+
+/// Serialize the deadline, classification result and notification callback for one query.
+/// A timeout releases Messages even when Core ML or notification delivery is still pending.
+enum SMSFilterCheck {
+  static func run(
+    text: String?, sender: String?,
+    classifier: any PhoneClassifierInterface = JointBertClassifier.shared,
+    budget: DispatchTimeInterval = .seconds(1),
+    notify: @escaping (UNNotificationRequest, @escaping () -> Void) -> Void = { request, done in
+      UNUserNotificationCenter.current().add(request) { _ in done() }
+    },
+    completion: @escaping () -> Void
+  ) {
+    let deadline = DispatchTime.now() + budget
+    let state = SMSFilterResponse(completion)
+    let work = Task {
+      let revision = await PhoneAlerts.warningRevision(for: text, classifier: classifier)
+      state.queue.async {
+        guard !state.finished, let revision, DispatchTime.now() < deadline else {
+          state.finish()
+          return
+        }
+        let warning = PhoneAlerts.request(id: UUID(), sender: sender ?? "", revision: revision)
+        notify(warning) { state.queue.async { state.finish() } }
+      }
+    }
+    state.queue.asyncAfter(deadline: deadline) {
+      work.cancel()
+      state.finish()
+    }
+  }
+}
+
+// All reads and writes after initialization are confined to the per-query queue.
+private final class SMSFilterResponse: @unchecked Sendable {
+  let queue = DispatchQueue(label: "TinySecLM.SMSFilterResponse")
+  private var completion: (() -> Void)?
+  var finished: Bool { completion == nil }
+
+  init(_ completion: @escaping () -> Void) { self.completion = completion }
+
+  func finish() {
+    dispatchPrecondition(condition: .onQueue(queue))
+    let callback = completion
+    completion = nil
+    callback?()
   }
 }

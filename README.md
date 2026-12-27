@@ -41,9 +41,9 @@ The iOS beta runs locally and can give a second opinion on text shared from comp
 
 _Simulator captures with synthetic text. The first screen shows a sample email on a local webpage in Safari. The SMS panel shows an in-app replay of the filter decision and a local warning. The timing shown on screen is from the simulator._
 
-**Share for a second opinion.** Select text in an app that supports sharing and choose **Share → Check with TinySecLM**. This shortcut opens the main app and runs Qwen2.5-1.5B locally. Look in the actions beneath the app icons. The TinySecLM icon opens a separate lightweight Quick preview. Sharing a link checks the URL string without fetching the page.
+**Share for a second opinion.** Select text in an app that supports sharing and choose **Share → Check with TinySecLM**. This shortcut opens the main app and runs Qwen2.5-1.5B locally. Look in the actions beneath the app icons. The TinySecLM icon opens a separate BERT-Small preview. Sharing a link checks the URL string without fetching the page.
 
-**Screen incoming texts.** The experimental [IdentityLookup extension](apps/ios/Filter/FilterController.swift) uses Quick for eligible messages from unknown senders. It always returns `.none`, leaves delivery unchanged and attempts a local warning without saving the body. iOS may suppress the alert. The extension cannot monitor iMessage, email or which messages you open.
+**Screen incoming texts.** The experimental [IdentityLookup extension](apps/ios/Filter/FilterController.swift) runs the jointly fine-tuned BERT-Small on CPU for eligible messages from unknown senders. Quick remains a manual baseline. It always returns `.none`, leaves delivery unchanged and attempts a local warning without saving the body. iOS may suppress the alert. The extension cannot monitor iMessage, email or which messages you open. In an [isolated iPhone test](docs/decisions.md#sms-filter-timing), the first check took 126–231 ms. Live SMS timing and warning delivery remain unverified.
 
 **How long does it take?** On an iPhone 16, the median time from tapping the shortcut to seeing a Qwen result was **2.57 seconds** across six process cold starts with one short synthetic message. The app was closed before each run. The OS could still cache files. [Timing protocol and limitations](docs/decisions.md#share-sheet-timing)
 

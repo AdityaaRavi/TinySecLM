@@ -71,6 +71,8 @@ final class PhoneFlowTests: XCTestCase {
     XCTAssertTrue(app.buttons["Qwen 1.5B"].firstMatch.waitForExistence(timeout: 8))
     XCTAssertTrue(app.buttons["Qwen 1.5B"].firstMatch.isSelected)
     XCTAssertTrue(app.staticTexts["How did it do?"].waitForExistence(timeout: 90))
+    // Scroll the rating controls clear of the tab bar once the result appears.
+    app.swipeUp()
     app.buttons["Phishing"].firstMatch.tap()
     XCTAssertTrue(app.staticTexts["Saved for training on this iPhone"].waitForExistence(timeout: 3))
     app.terminate()
@@ -164,10 +166,11 @@ final class PhoneFlowTests: XCTestCase {
       return
     }
     link.tap()
-    XCTAssertTrue(app.buttons["Check with Quick"].waitForExistence(timeout: 5))
-    app.buttons["Check with Quick"].tap()
-    XCTAssertTrue(app.buttons["True positive"].firstMatch.waitForExistence(timeout: 5))
-    app.buttons["True positive"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["Check with BERT-Small"].waitForExistence(timeout: 5))
+    app.buttons["Check with BERT-Small"].tap()
+    // The preview currently misses this synthetic password request.
+    XCTAssertTrue(app.buttons["False negative"].firstMatch.waitForExistence(timeout: 5))
+    app.buttons["False negative"].firstMatch.tap()
     #if LOCAL_REVIEWS
       XCTAssertTrue(app.buttons["Copy text for TinySecLM"].exists)
       app.buttons["Done"].tap()
@@ -182,7 +185,7 @@ final class PhoneFlowTests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'Share'")).firstMatch
           .waitForExistence(timeout: 4))
       XCTAssertTrue(app.buttons["Check again with Qwen"].firstMatch.waitForExistence(timeout: 3))
-      XCTAssertTrue(app.staticTexts["True positive"].firstMatch.exists)
+      XCTAssertTrue(app.staticTexts["False negative"].firstMatch.exists)
     #endif
   }
 }

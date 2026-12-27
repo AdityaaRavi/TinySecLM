@@ -7,7 +7,7 @@ struct PhoneHome: View {
   @State private var text = ""
   @State private var retain = false
   @State private var busy = false
-  @State private var selected = WordClassifier.title
+  @State private var selected = JointBertClassifier.title
   @State private var current: UUID?
   @AppStorage("saveRatedText") private var saveRatedText = false
   @State private var onlyTraining = false
@@ -279,8 +279,8 @@ struct PhoneHome: View {
             )
           }
           Section("SMS filter · sample") {
-            Text(PhoneAlerts.sampleMessage)
-            Text("Test the Quick classifier and a local warning with this synthetic text.").font(
+            Text(PhoneAlerts.smsSample)
+            Text("Test BERT-Small and a local warning with this synthetic text.").font(
               .footnote)
             Button("Enable and send sample alert") { Task { await inbox.demo() } }
             Text(
@@ -289,7 +289,7 @@ struct PhoneHome: View {
           }
           Section("On-device models") {
             Text(
-              "The shortcut runs Qwen. The preview and SMS filter use Quick. Check also offers BERT-Small and Qwen. All models can miss scams."
+              "The shortcut runs Qwen. The SMS filter and share preview use BERT-Small. Quick is a word-based baseline for manual comparison. All models can miss scams."
             )
             Text(
               "CPU is average process usage (100% per core). RAM is resident memory after inference."

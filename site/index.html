@@ -3,26 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>TinySecLM — Specialized AI on a phone</title>
+    <title>TinySecLM — Specialized local AI on a phone</title>
     <meta
       name="description"
       content="Can a small model running entirely on a phone match the best models on one task? I started with phishing detection in email and text messages."
     />
+    <link rel="icon" href="fish.png" type="image/png" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <header class="wrap">
-      <a class="brand" href="#top" aria-label="TinySecLM home"
-        ><svg width="39" height="32" viewBox="0 0 39 32" aria-hidden="true">
-          <path fill="#f34323" d="M0 3h39v27H0z" />
-          <path
-            d="M0 3l19.5 15L39 3"
-            stroke="var(--paper)"
-            fill="none"
-            stroke-width="3"
-          /></svg
-        >TinySecLM</a
-      >
+      <a class="brand" href="#top" aria-label="TinySecLM home">
+        <img src="fish.png" width="48" height="48" alt="" />TinySecLM
+      </a>
       <nav>
         <a href="#training">Results</a><a href="#context">Context</a
         ><a href="#phone">On device</a><a href="#next">What's next</a>
@@ -35,7 +28,7 @@
       <section class="wrap intro">
         <div>
           <p class="tag"><b></b> TinySecLM / Phishing detection</p>
-          <h1>Specialized AI<br />on a phone</h1>
+          <h1>Specialized local AI on a phone</h1>
           <p class="lede">
             I’m testing whether a small model running entirely on a phone can
             match the best models on a single task. I chose phishing detection
@@ -216,17 +209,20 @@
             </p>
             <p>
               Quick reached 98.66% accuracy on the same validation emails. But
-              it missed “Your rent is due! Please pay using a gift card.” The
-              suspicious part was the combination of rent and the payment
-              method.
+              it missed harder cases where most of the message looked benign.
+              One example was “Your rent is due! Please pay using a gift card.”
+              It reads like a routine rent reminder until the sender asks for
+              payment by gift card.
             </p>
             <p>
               To test that distinction, I built a
               <a href="@repo#context-challenge">challenge validation set</a> of
-              72 synthetic examples in 36 pairs. I used AI to draft the examples
-              and refine ambiguous cases. They cover impersonation, negation and
-              requests that only become suspicious in the context of an earlier
-              reply. None of the models trained on these examples.
+              72 synthetic examples in 36 pairs. Each pair contains two very
+              similar messages. One is benign and the other is a phishing
+              attempt. I used AI to draft the examples and refine ambiguous
+              cases. They cover impersonation, negation and requests that only
+              become suspicious in the context of an earlier reply. None of the
+              models trained on these examples.
             </p>
             <p>
               A model had to classify both messages in a pair correctly. Quick
@@ -264,7 +260,7 @@
             I wanted to keep Qwen’s advantage on context in a smaller model. I
             trained <a href="@repo#bert-mini">BERT-Mini</a> first with dataset
             labels, then in a separate run with Qwen’s predictions. Neither
-            pilot solved a complete pair.
+            pilot solved a single pair in the challenge dataset.
           </p>
           <p>
             I scaled up the training data and trained BERT-Mini,
@@ -349,8 +345,7 @@
         <h2>On-device testing with the iOS app</h2>
         <p>
           I built the app to measure how long a check takes, compare models on
-          the same message and collect corrections. I use Qwen for text shared
-          through the shortcut and Quick for the SMS filter.
+          the same message and collect corrections. All checks run on the phone.
         </p>
         <div class="screens">
           <figure>
@@ -361,7 +356,7 @@
             />
             <figcaption>Share text from Safari</figcaption>
             Choose the Check with TinySecLM shortcut to open the app and run
-            Qwen locally. The separate Share extension icon runs a Quick
+            Qwen locally. Tap the fish icon in the app row for a BERT-Small
             preview.
           </figure>
           <figure>
@@ -379,20 +374,24 @@
             <img
               loading="lazy"
               src="ios-sms.png"
-              alt="Simulator replay of a local warning without the SMS body"
+              alt="BERT-Small SMS demo with a local warning showing only the last four sender digits"
             />
             <figcaption>Check incoming SMS</figcaption>
-            Apple supplies the filtering API. My extension runs Quick, a
-            logistic classifier I trained on 87,012 emails. It leaves delivery
-            unchanged and can request a local warning for eligible unknown
-            senders.
+            I chose BERT-Small for the iOS extension’s tight time and memory
+            budget. It raised fewer false alarms than Quick on my SMS sample and
+            met my deadline on every check. Qwen 1.5B took too long on its first
+            check.
+            <a href="@doc/docs/research/sms_filter.md"
+              >Compare the test results ↗</a
+            >
           </figure>
         </div>
         <p class="note">
           The first screenshot shows a sample email on a local webpage in
           Safari. All three screenshots use synthetic text in Simulator. The SMS
-          alert is a simulation. Live warnings depend on iOS. The filter can’t
-          see iMessage or when you open a conversation.
+          alert is a simulation. The filter can request a warning for texts from
+          unknown senders without blocking or saving them. It can’t see iMessage
+          or when you open a conversation.
           <a href="@doc/apps/ios/README.md">Client setup ↗</a>
         </p>
         <details>
@@ -427,26 +426,19 @@
             </p>
             <h3>Fine-tuning smaller models</h3>
             <p>
-              I’ll remove duplicates and reserve a separate set of messages for
-              evaluation. I’ll use the rest to fine-tune the smaller models,
-              then compare them with their original versions and Qwen 1.5B. My
-              goal is to catch at least as many scams as Qwen without increasing
-              false alarms.
+              I’ll clean up the labeled messages from the beta and use them to
+              fine-tune the smaller models. My goal is to catch at least as many
+              scams as Qwen 1.5B without raising more false alarms.
             </p>
             <h3>Multi-turn conversations</h3>
             <p>
-              In one of the
+              Some of the most convincing scams unfold over several messages. A
+              sender can build trust before asking for money or a login code. I
+              tested this briefly with six
               <a href="@doc/docs/research/context_challenge.md"
                 >challenge pairs</a
-              >, both conversations end with “Read it out to me over the phone.”
-              One sender asked for a parcel tracking number. The other asked for
-              a one-time bank code.
-            </p>
-            <p>
-              I’ll test longer conversations one reply at a time, comparing the
-              latest message alone with the thread so far. I want to measure
-              when a model first detects the scam and how often it flags a
-              legitimate exchange too early.
+              >. I want the smaller models to use earlier replies to spot these
+              scams in longer, real conversations.
             </p>
             <h3>Federated learning</h3>
             <p>
